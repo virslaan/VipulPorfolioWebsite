@@ -15,23 +15,6 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const body = document.body;
 
-/* ── Grain ──────────────────────────────────────────── */
-
-{
-    const grain = $('.grain');
-    const c = document.createElement('canvas');
-    c.width = c.height = 180;
-    const g = c.getContext('2d');
-    const img = g.createImageData(180, 180);
-    for (let i = 0; i < img.data.length; i += 4) {
-        const v = Math.random() * 255;
-        img.data[i] = img.data[i + 1] = img.data[i + 2] = v;
-        img.data[i + 3] = 255;
-    }
-    g.putImageData(img, 0, 0);
-    if (grain) grain.style.backgroundImage = `url(${c.toDataURL('image/png')})`;
-}
-
 /* ── Type ───────────────────────────────────────────── */
 
 $$('[data-split]').forEach((el) => {
@@ -214,134 +197,29 @@ const layoutWork = () => {
 let scrollVelocity = 0;
 let lastY = scrollY;
 
-/* ── Projectiles ────────────────────────────────────── */
-/* Sparks launched on click and thrown by fast scrolling, falling on real arcs. */
-
-const COLORS = ['34, 230, 255', '99, 102, 255'];
-const sparks = [];
-let streak = () => {};
-{
-    const cv = $('#shots');
-    const ctx = cv?.getContext('2d');
-    if (ctx && !reduced) {
-        const dpr = Math.min(devicePixelRatio || 1, 2);
-        const size = () => { cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; };
-        size();
-        addEventListener('resize', size);
-        let running = false;
-        const launch = (x, y, n, power, angle, spread) => {
-            for (let i = 0; i < n; i++) {
-                const a = angle + (Math.random() - 0.5) * spread;
-                const v = power * (0.45 + Math.random() * 0.75);
-                sparks.push({ x, y, px: x, py: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, decay: 0.008 + Math.random() * 0.012, c: COLORS[i % 2], w: 1 + Math.random() * 2.2 });
-            }
-            if (sparks.length > 700) sparks.splice(0, sparks.length - 700);
-            if (!running) { running = true; requestAnimationFrame(step); }
-        };
-        const step = () => {
-            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-            ctx.clearRect(0, 0, innerWidth, innerHeight);
-            ctx.globalCompositeOperation = 'lighter';
-            ctx.lineCap = 'round';
-            for (let i = sparks.length - 1; i >= 0; i--) {
-                const s = sparks[i];
-                s.px = s.x; s.py = s.y;
-                s.vy += 0.32;
-                s.vx *= 0.985; s.vy *= 0.985;
-                s.x += s.vx; s.y += s.vy;
-                s.life -= s.decay;
-                if (s.life <= 0 || s.y > innerHeight + 40) { sparks.splice(i, 1); continue; }
-                ctx.strokeStyle = `rgba(${s.c}, ${s.life})`;
-                ctx.lineWidth = s.w;
-                ctx.shadowBlur = 12;
-                ctx.shadowColor = `rgba(${s.c}, ${s.life})`;
-                ctx.beginPath();
-                ctx.moveTo(s.px - s.vx * 1.6, s.py - s.vy * 1.6);
-                ctx.lineTo(s.x, s.y);
-                ctx.stroke();
-            }
-            if (sparks.length) requestAnimationFrame(step);
-            else { running = false; ctx.clearRect(0, 0, innerWidth, innerHeight); }
-        };
-        addEventListener('pointerdown', (e) => {
-            if (e.target.closest('a, button, iframe, input')) return;
-            launch(e.clientX, e.clientY, 34, 13, -Math.PI / 2, Math.PI * 1.1);
-        }, { passive: true });
-        let lastStreak = 0;
-        streak = (dy) => {
-            const now = performance.now();
-            if (now - lastStreak < 70) return;
-            lastStreak = now;
-            const fromLeft = Math.random() < 0.5;
-            const x = fromLeft ? -10 : innerWidth + 10;
-            const y = innerHeight * (0.2 + Math.random() * 0.6);
-            const angle = (fromLeft ? 0 : Math.PI) + (dy > 0 ? -0.5 : 0.25);
-            launch(x, y, 6, 14 + Math.min(Math.abs(dy) * 0.08, 16), angle, 0.35);
-        };
-    }
-}
-
-/* ── Magnetic name ──────────────────────────────────── */
-
-if (fine && !reduced) {
-    const letters = $$('.title .c');
-    let raf = 0;
-    let mx = -1e4, my = -1e4;
-    const apply = () => {
-        raf = 0;
-        letters.forEach((c) => {
-            const r = c.getBoundingClientRect();
-            const dx = r.left + r.width / 2 - mx;
-            const dy = r.top + r.height / 2 - my;
-            const d = Math.hypot(dx, dy);
-            const f = Math.max(0, 1 - d / 260);
-            const push = f * f * 70;
-            c.style.translate = f ? `${(dx / (d || 1)) * push}px ${(dy / (d || 1)) * push - f * 10}px` : '';
-            c.style.rotate = f ? `${(dx > 0 ? 1 : -1) * f * 14}deg` : '';
-        });
-    };
-    addEventListener('pointermove', (e) => {
-        if (!body.classList.contains('settled') || scrollY > innerHeight) return;
-        mx = e.clientX; my = e.clientY;
-        if (!raf) raf = requestAnimationFrame(apply);
-    }, { passive: true });
-    document.addEventListener('pointerleave', () => { mx = my = -1e4; apply(); });
-}
-
 /* ── Uncertainty ────────────────────────────────────── */
 /* Heisenberg, loosely: the more momentum the visitor has, the less certain
-   every particle's position becomes, and the colour runs from indigo to cyan. */
+   every particle's position becomes, and white ink runs to neon. */
 
 let energy = 0;
 {
     const root = document.documentElement;
-    const hudE = $('#hudE');
-    const hudX = $('#hudX');
     let travel = 0;
     let py = scrollY;
-    let px = null;
     let shown = -1;
     let then = performance.now();
-    addEventListener('pointermove', (e) => {
-        if (px) travel += Math.hypot(e.clientX - px[0], e.clientY - px[1]) * 0.35;
-        px = [e.clientX, e.clientY];
-    }, { passive: true });
     const tick = (now) => {
         const dt = Math.max(8, now - then);
         then = now;
         const dy = scrollY - py;
         travel += Math.abs(dy);
         py = scrollY;
-        if (Math.abs(dy) > 1) root.style.setProperty('--dir', dy > 0 ? 1 : -1);
-        if (Math.abs(dy) > 40) streak(dy);
         const target = clamp(travel / dt / 2.6, 0, 1);
         travel = 0;
         energy += (target - energy) * (target > energy ? 0.22 : 0.035);
         if (Math.abs(energy - shown) > 0.006) {
             shown = energy;
             root.style.setProperty('--e', energy.toFixed(3));
-            if (hudE) hudE.textContent = energy.toFixed(2);
-            if (hudX) hudX.textContent = (0.5 / Math.max(energy, 0.05)).toFixed(2);
         }
         requestAnimationFrame(tick);
     };
@@ -526,10 +404,10 @@ function buildWorld(canvas) {
         uTime: { value: 0 },
         uSize: { value: small ? 2.4 : 2.2 },
         uPixel: { value: dpr },
-        uA: { value: new THREE.Color('#22e6ff') },
-        uB: { value: new THREE.Color('#6366ff') },
-        uC: { value: new THREE.Color('#6366ff') },
-        uAlpha: { value: small ? 0.6 : 0.75 },
+        uA: { value: new THREE.Color('#ffffff') },
+        uB: { value: new THREE.Color('#ffffff') },
+        uC: { value: new THREE.Color('#ffffff') },
+        uAlpha: { value: small ? 0.45 : 0.55 },
         uE: { value: 0 }
     };
 
@@ -551,7 +429,7 @@ function buildWorld(canvas) {
                 vHue = position.y * 0.18 + position.x * 0.08;
                 float r = aSeed * 91.7;
                 vec3 dx = vec3(sin(r + uTime * 7.3), cos(r * 1.3 + uTime * 6.1), sin(r * 0.7 + uTime * 8.9));
-                vec3 p = position + dx * uE * uE * (0.25 + aSeed * 0.9);
+                vec3 p = position + dx * uE * uE * (0.15 + aSeed * 0.6);
                 vec4 mv = modelViewMatrix * vec4(p, 1.0);
                 gl_Position = projectionMatrix * mv;
                 float twinkle = 0.7 + 0.3 * sin(uTime * 1.7 + aSeed * 60.0);
@@ -575,9 +453,8 @@ function buildWorld(canvas) {
                 float a = smoothstep(0.5, mix(0.18, 0.0, uE), d);
                 float t = fract(vSeed * 0.6 + vHue + uTime * 0.04);
                 vec3 col = t < 0.5 ? mix(uA, uB, t * 2.0) : mix(uB, uC, t * 2.0 - 1.0);
-                col = mix(col, vec3(0.13, 0.9, 1.0), uE * 0.6);
-                col = mix(col, vec3(0.75, 0.97, 1.0), smoothstep(0.1, 0.0, d) * 0.25);
-                float fog = clamp(1.35 - (vDepth - 6.0) / 9.0, 0.25, 1.0);
+                col = mix(col, vec3(0.0, 0.94, 1.0), uE);
+                                float fog = clamp(1.35 - (vDepth - 6.0) / 9.0, 0.25, 1.0);
                 gl_FragColor = vec4(col, a * uAlpha * fog * (1.0 - uE * 0.35));
             }
         `
@@ -666,7 +543,7 @@ function buildWorld(canvas) {
         g.fillStyle = '#fff';
         g.textAlign = 'center';
         g.textBaseline = 'middle';
-        g.font = `600 ${label.length > 2 ? 300 : 440}px "Cormorant Garamond", Georgia, serif`;
+        g.font = `600 ${label.length > 2 ? 300 : 440}px "Inter Tight", "Inter", sans-serif`;
         g.fillText(label, 600, 280);
         const data = g.getImageData(0, 0, c.width, c.height).data;
         const px = [];
@@ -755,15 +632,15 @@ function buildWorld(canvas) {
        it faces the camera (letters) or turns freely. */
     const wide = !small;
     const staging = {
-        monogram: { a: '#22e6ff', b: '#6366ff', c: '#6366ff', x: wide ? 2.6 : 0, y: wide ? 0.9 : 1.6, face: true, spin: 0 },
-        sphere: { a: '#6366ff', b: '#22e6ff', c: '#6366ff', x: wide ? 3.0 : 0, y: 0, spin: 0.12 },
-        wave: { a: '#22e6ff', b: '#6366ff', c: '#6366ff', x: 0, y: wide ? -1.6 : -2.2, face: true, spin: 0 },
-        tesseract: { a: '#6366ff', b: '#6366ff', c: '#22e6ff', x: 0, y: 0.2, spin: 0.08 },
-        helix: { a: '#22e6ff', b: '#6366ff', c: '#22e6ff', x: wide ? 3.8 : 1.6, y: 0, spin: 0.35 },
-        ring: { a: '#6366ff', b: '#6366ff', c: '#22e6ff', x: wide ? 2.6 : 0, y: 0.2, spin: 0.16, tilt: 0.42 },
-        galaxy: { a: '#6366ff', b: '#22e6ff', c: '#6366ff', x: wide ? 3.4 : 0, y: -0.4, spin: 0.09, tilt: 0.55 },
-        knot: { a: '#22e6ff', b: '#6366ff', c: '#6366ff', x: wide ? 3.2 : 0, y: 0, spin: 0.22 },
-        finale: { a: '#22e6ff', b: '#6366ff', c: '#6366ff', x: 0, y: 0.3, spin: 0.14, tilt: 1.15, shape: 'ring' }
+        monogram: { a: '#ffffff', b: '#ffffff', c: '#ffffff', x: wide ? 2.6 : 0, y: wide ? 0.9 : 1.6, face: true, spin: 0 },
+        sphere: { a: '#ffffff', b: '#ffffff', c: '#ffffff', x: wide ? 3.0 : 0, y: 0, spin: 0.12 },
+        wave: { a: '#ffffff', b: '#ffffff', c: '#ffffff', x: 0, y: wide ? -1.6 : -2.2, face: true, spin: 0 },
+        tesseract: { a: '#ffffff', b: '#ffffff', c: '#ffffff', x: 0, y: 0.2, spin: 0.08 },
+        helix: { a: '#ffffff', b: '#ffffff', c: '#ffffff', x: wide ? 3.8 : 1.6, y: 0, spin: 0.35 },
+        ring: { a: '#ffffff', b: '#ffffff', c: '#ffffff', x: wide ? 2.6 : 0, y: 0.2, spin: 0.16, tilt: 0.42 },
+        galaxy: { a: '#ffffff', b: '#ffffff', c: '#ffffff', x: wide ? 3.4 : 0, y: -0.4, spin: 0.09, tilt: 0.55 },
+        knot: { a: '#ffffff', b: '#ffffff', c: '#ffffff', x: wide ? 3.2 : 0, y: 0, spin: 0.22 },
+        finale: { a: '#ffffff', b: '#ffffff', c: '#ffffff', x: 0, y: 0.3, spin: 0.14, tilt: 1.15, shape: 'ring' }
     };
 
     const target = new Float32Array(N * 3);
