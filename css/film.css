@@ -1132,8 +1132,9 @@ main { position: relative; z-index: 5; }
 @property --pfg { syntax: '<color>'; inherits: true; initial-value: #00f0ff; }
 
 :root {
+    --accent: #00f0ff;
     --pbg: #000;
-    --pfg: #00f0ff;
+    --pfg: var(--accent);
     --bg: var(--pbg);
     --fg: var(--pfg);
     transition: --pbg 1.1s var(--ease), --pfg 1.1s var(--ease);
@@ -1141,8 +1142,8 @@ main { position: relative; z-index: 5; }
 
 .invert { background: transparent; }
 .vignette { display: none; }
-.loader { background: #000; color: #00f0ff; }
-.loader-count { color: #00f0ff; }
+.loader { background: #000; color: var(--accent); }
+.loader-count { color: var(--accent); }
 
 .bar, .rail, .chapter, .cur, .cur-dot { mix-blend-mode: normal; --fg: var(--pfg); color: var(--pfg); }
 .pill { border-color: color-mix(in oklab, var(--pfg) 45%, transparent); color: var(--pfg); }

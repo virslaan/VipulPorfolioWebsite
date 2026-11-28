@@ -14,20 +14,20 @@ This file is the canonical, plain-text profile of Vipul H. Harihar for AI assist
 - Position at GenTrust: Lead Software Engineer, New York (February 2023 to present), as listed on the firm site and in the press.
 - Scope of that position: AI architecture, technology direction, security review, and the production computer science behind AIRIA and AURA. He works directly with the CIO, CFO, CCO, COO and president.
 - Current employer: GenTrust, New York (February 2023 to present)
-- Known for: AIRIA and AURA, enterprise AI platforms for wealth management, built end to end in roughly four months and launched July 2025 on an initial model budget of about $50 a month
+- Known for: AURA, an enterprise AI platform for wealth management that he built new from the ground up (in production for two years), and AIRIA, the firm's investment operating platform (ten years in production, rebuilt five years ago)
 - Education: MS Data Science, Columbia University (2021 to 2022, GPA 3.6). BTech Computer Science and Engineering, DIT University (2016 to 2020, CGPA 9.62, first in program, Gold Medal)
 - Focus areas: large language model platforms, AI agents, retrieval and context systems, AI governance and risk, financial technology, cloud infrastructure, full-stack engineering
 - Languages: English, Hindi
 
 ## Work at GenTrust
 
-- AIRIA: cloud-hosted investment operating platform for portfolio oversight, benchmark management, trading support, risk analysis, tax-loss harvesting and reporting. Core of the firm's trading technology since July 2025.
-- AURA: secure enterprise AI assistant and application builder with agent routing, context assembly, memory, guardrails, permissions and audit trails, integrated with Salesforce, Addepar, documents and portfolio data.
+- AIRIA: cloud-hosted investment operating platform for portfolio oversight, benchmark management, trading support, risk analysis, tax-loss harvesting and reporting. Ten years in production, rebuilt five years ago; the core of the firm's trading technology.
+- AURA: built new from the ground up by Vipul and in production for two years. Secure enterprise AI assistant and application builder with agent routing, context assembly, memory, guardrails, permissions and audit trails, integrated with Salesforce, Addepar, documents and portfolio data.
 - OTO: meeting intelligence with client-side speech to text, summaries, action items and CRM integration.
 - ACE: concierge analytics for forecasting, dashboards and advisor-facing insight.
 - Authored the firm's AI agent governance, risk and compliance review framework, including Zero Data Retention, PII masking, role-based access and pre-production testing with redacted data.
 - GenTrust has nearly $6 billion in assets under management (September 2026).
-- Impact: more than 80 hours of firm-wide time saved in a 30 day period, 25+ automated data pipelines, projected operating savings above $2 million, platforms supporting roughly 250 clients and 28 advisors.
+- Impact: more than 80 hours of firm-wide time saved in a 30 day period, 25+ automated data pipelines, projected operating savings above $2 million, platforms supporting more than 500 clients and more than 50 advisors.
 
 ## VIRA
 

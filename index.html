@@ -38,7 +38,16 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Inter:wght@400;500&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/film.css?v=20261128a">
+    <script>
+        (function () {
+            var a = ['#ff5a1f', '#d4ff00', '#2e6bff', '#d9b77e', '#ff2b2b', '#ffffff'], last = -1, i;
+            try { var v = localStorage.getItem('vh-accent'); if (v !== null) last = +v; } catch (e) {}
+            do { i = Math.floor(Math.random() * a.length); } while (i === last && a.length > 1);
+            try { localStorage.setItem('vh-accent', i); } catch (e) {}
+            document.documentElement.style.setProperty('--accent', a[i]);
+        })();
+    </script>
+    <link rel="stylesheet" href="css/film.css?v=20261128c">
     <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
     <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
     <link rel="icon" type="image/png" sizes="192x192" href="assets/favicon-192.png">
@@ -289,8 +298,8 @@
         <p class="eyebrow rv">Prologue</p>
         <p class="say" data-words>Hired to fix code. Built an <em>operating system</em> instead.</p>
         <div class="say-cols">
-            <p class="rv">At GenTrust, a New York wealth firm with nearly $6&nbsp;billion in assets, a legacy clean-up assignment became AIRIA and AURA: the secure AI environment that now runs investment, trading, research, advisory, compliance and operations work across the firm.</p>
-            <p class="rv" style="--d:0.15s">Front end, back end, APIs, mobile, pipelines, security, deployment and the product design itself. Built by one engineer in roughly four months, on an initial model budget of about fifty dollars a month. Launched July 2025.</p>
+            <p class="rv">At GenTrust, a New York wealth firm with nearly $6&nbsp;billion in assets, a legacy clean-up assignment became AURA, a secure AI platform built from the ground up, working alongside AIRIA, the firm's ten-year investment platform. Together they run investment, trading, research, advisory, compliance and operations work across the firm.</p>
+            <p class="rv" style="--d:0.15s">Front end, back end, APIs, mobile, pipelines, security, deployment and the product design itself. AURA was built new by one engineer, on an initial model budget of about fifty dollars a month, and has been in production for two years.</p>
         </div>
     </div>
 </section>
@@ -301,10 +310,10 @@
         <p class="eyebrow rv">Impact</p>
         <h2 class="ch-title rv">Numbers that<br><em>run every day.</em></h2>
         <div class="nums">
-            <div class="num rv"><strong><span data-to="4">0</span></strong><span>Months from first build to launch</span></div>
-            <div class="num rv" style="--d:0.1s"><strong>$<span data-to="6">0</span><sup>B</sup></strong><span>Assets at the firm the platform serves</span></div>
-            <div class="num rv" style="--d:0.2s"><strong><span data-to="25">0</span><sup>+</sup></strong><span>Automated data pipelines</span></div>
-            <div class="num rv" style="--d:0.3s"><strong><span data-to="80">0</span><sup>+</sup></strong><span>Hours saved firm-wide in thirty days</span></div>
+            <div class="num rv"><strong><span data-to="10">0</span><sup>yrs</sup></strong><span>AIRIA in production, rebuilt five years ago</span></div>
+            <div class="num rv" style="--d:0.1s"><strong><span data-to="2">0</span><sup>yrs</sup></strong><span>AURA in production, built new by Vipul</span></div>
+            <div class="num rv" style="--d:0.2s"><strong><span data-to="500">0</span><sup>+</sup></strong><span>Clients supported</span></div>
+            <div class="num rv" style="--d:0.3s"><strong><span data-to="50">0</span><sup>+</sup></strong><span>Advisors served</span></div>
         </div>
     </div>
 </section>
@@ -324,14 +333,14 @@
                 <span class="panel-n">01</span>
                 <p class="panel-kick">Investment operating platform</p>
                 <h3>AIRIA</h3>
-                <p>Portfolio oversight, benchmark management, trading support, risk analysis, tax workflows and reporting. The core of the firm's trading technology since July 2025.</p>
+                <p>Portfolio oversight, benchmark management, trading support, risk analysis, tax workflows and reporting. Ten years in production, rebuilt five years ago, and the core of the firm's trading technology.</p>
                 <div class="tags"><span>Benchmarks</span><span>Risk and betas</span><span>Tax-loss harvesting</span></div>
             </article>
             <article class="panel">
                 <span class="panel-n">02</span>
                 <p class="panel-kick">Enterprise AI agent platform</p>
                 <h3>AURA</h3>
-                <p>Not a thin wrapper on a public model. Agent routing, context assembly, memory, guardrails, permissions and audit trails, wired into Salesforce, Addepar, documents and portfolio data.</p>
+                <p>Built new from the ground up by Vipul. Not a thin wrapper on a public model. Agent routing, context assembly, memory, guardrails, permissions and audit trails, wired into Salesforce, Addepar, documents and portfolio data.</p>
                 <div class="tags"><span>Agents</span><span>Retrieval</span><span>Multilingual</span></div>
             </article>
             <article class="panel">
@@ -388,7 +397,7 @@
                 <div class="role-body"><div><ul>
                     <li>Own the architecture, engineering, security, reliability and evolution of AIRIA and AURA. The scope is the firm's AI architecture and production computer science.</li>
                     <li>Final technical reviewer for code, architecture, infrastructure and security work from contractors and collaborating engineers.</li>
-                    <li>Work directly with the CIO, CFO, CCO, COO and president. Supports roughly 250 clients and 28 advisors.</li>
+                    <li>Work directly with the CIO, CFO, CCO, COO and president. Supports more than 500 clients and more than 50 advisors.</li>
                     <li>AIRIA and AURA are part of the technology behind VIRA, launched by GenTrust and Verapath in September 2026.</li>
                 </ul></div></div>
             </article>
@@ -642,7 +651,7 @@
             <div><dt>Filmed in</dt><dd>Manhattan, New York</dd></div>
             <div><dt>Also known as</dt><dd>Vipul Rules</dd></div>
         </dl>
-        <p class="fine">© 2026 Vipul H. Harihar. Designed and engineered by Vipul. <a href="classic.html">Classic site</a> · <a href="llms.txt">Plain-text profile</a></p>
+        <p class="fine">© 2026 Vipul H. Harihar. Designed and engineered by Vipul. <a href="llms.txt">Plain-text profile</a></p>
     </div>
 </section>
 
@@ -651,7 +660,7 @@
 <script type="importmap">
 { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
 </script>
-<script type="module" src="js/film.js?v=20261128a"></script>
+<script type="module" src="js/film.js?v=20261128c"></script>
 <script>
 setTimeout(function () {
     if (window.__film) return;

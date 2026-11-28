@@ -146,13 +146,14 @@ const railLinks = $$('.rail a');
 let activeScene = chapters[0]?.dataset.scene || 'monogram';
 let sceneListeners = [];
 
+const ACCENT = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#00f0ff';
 const PAIRS = {
-    bc: ['#000000', '#00f0ff'],
-    cb: ['#00f0ff', '#000000'],
+    bc: ['#000000', ACCENT],
+    cb: [ACCENT, '#000000'],
     bw: ['#000000', '#ffffff'],
     wb: ['#ffffff', '#000000']
 };
-let pairFg = '#00f0ff';
+let pairFg = ACCENT;
 let pairBg = '#000000';
 
 const setChapter = (section) => {
@@ -423,10 +424,10 @@ function buildWorld(canvas) {
         uTime: { value: 0 },
         uSize: { value: small ? 2.4 : 2.2 },
         uPixel: { value: dpr },
-        uA: { value: new THREE.Color('#00f0ff') },
-        uB: { value: new THREE.Color('#00f0ff') },
-        uC: { value: new THREE.Color('#00f0ff') },
-        uAlpha: { value: small ? 0.6 : 0.72 },
+        uA: { value: new THREE.Color(pairFg) },
+        uB: { value: new THREE.Color(pairFg) },
+        uC: { value: new THREE.Color(pairFg) },
+        uAlpha: { value: small ? 0.75 : 0.88 },
         uE: { value: 0 }
     };
 
