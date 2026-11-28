@@ -1123,3 +1123,26 @@ main { position: relative; z-index: 5; }
 .phone { background: var(--bg); border-color: var(--line); box-shadow: 0 40px 90px -40px rgba(0, 0, 0, 0.9); }
 .chapter { display: none; }
 .panel h3 { font-size: clamp(1.9rem, 2.7vw, 2.7rem); }
+
+/* ── Brand: white on black, one neon ───────────────── */
+
+:root { --neon: #00f0ff; --neon-glow: rgba(0, 240, 255, 0.45); }
+
+.title .line + .line .c { color: var(--neon); text-shadow: 0 0 24px var(--neon-glow), 0 0 80px rgba(0, 240, 255, 0.18); }
+.ch-title em, .end-title em { color: var(--neon); text-shadow: 0 0 30px rgba(0, 240, 255, 0.28); }
+.w.em.on { color: var(--neon); text-decoration: none; }
+.tagline i { color: var(--neon); }
+.num strong sup, .loader-count sup { color: var(--neon); }
+.eyebrow::before { background: var(--neon); box-shadow: 0 0 10px var(--neon-glow); }
+.rail a.on { background: var(--neon); border-color: var(--neon); box-shadow: 0 0 12px var(--neon-glow); }
+.pill-dot { color: var(--neon); }
+.btn { background: var(--neon); color: #000; box-shadow: 0 0 40px -8px var(--neon-glow); }
+.btn:hover { background: #fff; }
+.cur.hover { background: var(--neon); border-color: var(--neon); box-shadow: 0 0 30px var(--neon-glow); }
+.cur-dot { background: var(--neon); }
+.mail::after, .menu a::after, .work-progress i b, .loader-bar i { background: var(--neon); }
+.role-years, .panel-kick, .src-kind { color: var(--neon); }
+.src:hover .src-arrow { color: var(--neon); }
+.panel::before { background: radial-gradient(420px circle at var(--gx, 50%) var(--gy, 0%), rgba(0, 240, 255, 0.12), transparent 60%); }
+.yt:hover .yt-play { background: var(--neon); }
+.ig-follow { background: var(--neon); color: #000; }

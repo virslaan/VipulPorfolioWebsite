@@ -380,6 +380,8 @@ function buildWorld(canvas) {
     const seed = new Float32Array(N);
     const speed = new Float32Array(N);
     const dir = new Float32Array(N * 3);
+    const vel = new Float32Array(N * 3);
+    const heat = new Float32Array(N);
 
     for (let i = 0; i < N; i++) {
         const u = Math.random() * 2 - 1;
@@ -399,6 +401,7 @@ function buildWorld(canvas) {
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.BufferAttribute(pos, 3).setUsage(THREE.DynamicDrawUsage));
     geo.setAttribute('aSeed', new THREE.BufferAttribute(seed, 1));
+    geo.setAttribute('aHeat', new THREE.BufferAttribute(heat, 1).setUsage(THREE.DynamicDrawUsage));
 
     const uniforms = {
         uTime: { value: 0 },
@@ -418,6 +421,8 @@ function buildWorld(canvas) {
         blending: THREE.AdditiveBlending,
         vertexShader: /* glsl */`
             attribute float aSeed;
+            attribute float aHeat;
+            varying float vHeat;
             uniform float uTime;
             uniform float uSize;
             uniform float uPixel;
@@ -434,6 +439,8 @@ function buildWorld(canvas) {
                 gl_Position = projectionMatrix * mv;
                 float twinkle = 0.7 + 0.3 * sin(uTime * 1.7 + aSeed * 60.0);
                 gl_PointSize = uSize * uPixel * (0.55 + aSeed * 1.1) * twinkle * (1.0 + uE * 1.4) * (9.5 / -mv.z);
+                gl_PointSize *= 1.0 + aHeat * 1.2;
+                vHeat = aHeat;
                 vSeed = aSeed;
                 vDepth = -mv.z;
             }
@@ -448,14 +455,15 @@ function buildWorld(canvas) {
             varying float vSeed;
             varying float vDepth;
             varying float vHue;
+            varying float vHeat;
             void main() {
                 float d = length(gl_PointCoord - 0.5);
                 float a = smoothstep(0.5, mix(0.18, 0.0, uE), d);
                 float t = fract(vSeed * 0.6 + vHue + uTime * 0.04);
                 vec3 col = t < 0.5 ? mix(uA, uB, t * 2.0) : mix(uB, uC, t * 2.0 - 1.0);
-                col = mix(col, vec3(0.0, 0.94, 1.0), uE);
+                col = mix(col, vec3(0.0, 0.94, 1.0), max(uE, smoothstep(0.05, 0.6, vHeat)));
                                 float fog = clamp(1.35 - (vDepth - 6.0) / 9.0, 0.25, 1.0);
-                gl_FragColor = vec4(col, a * uAlpha * fog * (1.0 - uE * 0.35));
+                gl_FragColor = vec4(col, a * min(1.0, uAlpha * (1.0 + vHeat * 1.6)) * fog * (1.0 - uE * 0.35));
             }
         `
     });
@@ -655,10 +663,16 @@ function buildWorld(canvas) {
         state.kick = 1;
     });
 
+    const ptr = { on: false, seen: 0 };
+    const ray = { o: new THREE.Vector3(), u: new THREE.Vector3(), t: new THREE.Vector3() };
     addEventListener('pointermove', (e) => {
         state.tmx = e.clientX / innerWidth - 0.5;
         state.tmy = e.clientY / innerHeight - 0.5;
+        ptr.on = true;
+        ptr.seen = performance.now();
     }, { passive: true });
+    document.addEventListener('pointerleave', () => { ptr.on = false; });
+    addEventListener('touchend', () => { ptr.on = false; }, { passive: true });
 
     addEventListener('resize', () => {
         camera.aspect = innerWidth / innerHeight;
@@ -691,14 +705,47 @@ function buildWorld(canvas) {
         const spread = blast * 0.05 + state.kick * 0.03;
         const breathe = 1 + Math.sin(time * 0.6) * 0.012;
 
+        /* The cursor is a ray through the scene. Particles near it are pushed
+           off the ray; springs pull them home; damping settles them. */
+        const live = ptr.on && now - ptr.seen < 2500;
+        if (live) {
+            group.updateMatrixWorld();
+            ray.t.set(state.tmx * 2, -state.tmy * 2, 0.5).unproject(camera);
+            ray.o.copy(camera.position);
+            ray.u.copy(ray.t).sub(ray.o).normalize().add(ray.o);
+            group.worldToLocal(ray.o);
+            group.worldToLocal(ray.u);
+            ray.u.sub(ray.o).normalize();
+        }
+        const ox = ray.o.x, oy = ray.o.y, oz = ray.o.z, ux = ray.u.x, uy = ray.u.y, uz = ray.u.z;
+        const R = small ? 0.9 : 1.15, R2 = R * R;
+
         for (let i = 0; i < N; i++) {
             const k = i * 3;
-            const s = speed[i];
-            pos[k] += (src[k] * breathe - pos[k]) * s + dir[k] * spread;
-            pos[k + 1] += (src[k + 1] * breathe - pos[k + 1]) * s + dir[k + 1] * spread;
-            pos[k + 2] += (src[k + 2] * breathe - pos[k + 2]) * s + dir[k + 2] * spread;
+            const s = speed[i] * 0.55;
+            let vx = vel[k] + (src[k] * breathe - pos[k]) * s + dir[k] * spread * 0.4;
+            let vy = vel[k + 1] + (src[k + 1] * breathe - pos[k + 1]) * s + dir[k + 1] * spread * 0.4;
+            let vz = vel[k + 2] + (src[k + 2] * breathe - pos[k + 2]) * s + dir[k + 2] * spread * 0.4;
+            if (live) {
+                const px = pos[k] - ox, py = pos[k + 1] - oy, pz = pos[k + 2] - oz;
+                const along = px * ux + py * uy + pz * uz;
+                const qx = px - along * ux, qy = py - along * uy, qz = pz - along * uz;
+                const d2 = qx * qx + qy * qy + qz * qz;
+                if (d2 < R2) {
+                    const d = Math.sqrt(d2) + 1e-4;
+                    const f = (1 - d / R);
+                    const push = f * f * 0.09 / d;
+                    vx += qx * push; vy += qy * push; vz += qz * push;
+                }
+            }
+            vx *= 0.86; vy *= 0.86; vz *= 0.86;
+            vel[k] = vx; vel[k + 1] = vy; vel[k + 2] = vz;
+            pos[k] += vx; pos[k + 1] += vy; pos[k + 2] += vz;
+            const sp = Math.min(1, Math.sqrt(vx * vx + vy * vy + vz * vz) * 9);
+            heat[i] = sp > heat[i] ? sp : heat[i] * 0.95;
         }
         geo.attributes.position.needsUpdate = true;
+        geo.attributes.aHeat.needsUpdate = true;
 
         state.mx += (state.tmx - state.mx) * 0.05;
         state.my += (state.tmy - state.my) * 0.05;
