@@ -268,6 +268,8 @@ const onScroll = () => {
     scrollVelocity += Math.abs(y - lastY);
     lastY = y;
     body.classList.toggle('rolling', y > 30);
+    body.classList.toggle('past-cover', y > innerHeight * 0.55);
+    if (!reduced) document.documentElement.style.setProperty('--cov', clamp(y / innerHeight, 0, 1).toFixed(3));
 
     if (statement && words.length) {
         const r = statement.getBoundingClientRect();
@@ -677,6 +679,7 @@ function buildWorld(canvas) {
     const wide = !small;
     const staging = {
         monogram: { a: '#ffffff', b: '#ffffff', c: '#ffffff', x: wide ? 2.6 : 0, y: wide ? 0.9 : 1.6, face: true, spin: 0 },
+        cover: { a: '#ffffff', b: '#ffffff', c: '#ffffff', x: 0, y: wide ? 0.3 : 0.8, spin: 0.1, tilt: 1.2, shape: 'galaxy' },
         sphere: { a: '#ffffff', b: '#ffffff', c: '#ffffff', x: wide ? 3.0 : 0, y: 0, spin: 0.12 },
         wave: { a: '#ffffff', b: '#ffffff', c: '#ffffff', x: 0, y: wide ? -1.6 : -2.2, face: true, spin: 0 },
         tesseract: { a: '#ffffff', b: '#ffffff', c: '#ffffff', x: 0, y: 0.2, spin: 0.08 },
