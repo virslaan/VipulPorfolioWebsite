@@ -179,15 +179,43 @@ const railLinks = $$('.rail a');
 let activeScene = chapters[0]?.dataset.scene || 'monogram';
 let sceneListeners = [];
 
-const ACCENT = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#00f0ff';
+const rootStyle = getComputedStyle(document.documentElement);
+const ACCENT = rootStyle.getPropertyValue('--accent').trim() || '#5b8cff';
+const NIGHT = rootStyle.getPropertyValue('--night').trim() || '#000000';
+const TONE = document.documentElement.dataset.tone || 'stand';
+const LIGHT = { stand: '#f3f6ff', leap: '#fff8ea', beat: '#f6f3ff' }[TONE] || '#ffffff';
 const PAIRS = {
-    bc: ['#000000', ACCENT],
-    cb: [ACCENT, '#000000'],
-    bw: ['#000000', '#ffffff'],
-    wb: ['#ffffff', '#000000']
+    bc: [NIGHT, ACCENT],
+    cb: [ACCENT, NIGHT],
+    bw: [NIGHT, LIGHT],
+    wb: [LIGHT, NIGHT]
 };
 let pairFg = ACCENT;
-let pairBg = '#000000';
+let pairBg = NIGHT;
+
+const VEIL = (() => {
+    try {
+        const raw = atob('eyJyYW0iOlsi4KSw4KS+4KSuIOCknOClgCIsIuCknOCkryDgpLbgpY3gpLDgpYAg4KSw4KS+4KSuIiwic3RhbmQiXSwic2l0YSI6WyLgpLjgpYDgpKTgpL4g4KSc4KWAIiwi4KSc4KSvIOCkuOCkv+Ckr+CkviDgpLDgpL7gpK4iLCJyaXNlIl0sImhhbnVtYW4iOlsi4KS54KSo4KWB4KSu4KS+4KSoIOCknOClgCIsIuCknOCkryDgpLngpKjgpYHgpK7gpL7gpKgg4KSc4KWAIiwibGVhcCJdLCJzaGl2YSI6WyLgpLbgpL/gpLUg4KSc4KWAIiwi4KWQIOCkqOCkruCkgyDgpLbgpL/gpLXgpL7gpK8iLCJiZWF0Il0sInBhcnZhdGkiOlsi4KSq4KS+4KSw4KWN4KS14KSk4KWAIOCknOClgCIsIuCknOCkryDgpK7gpL7gpIEg4KSq4KS+4KSw4KWN4KS14KSk4KWAIiwiYnJlYXRoIl0sImdhbmVzaCI6WyLgpJfgpKPgpYfgpLYg4KSc4KWAIiwi4KSc4KSvIOCktuCljeCksOClgCDgpJfgpKPgpYfgpLYiLCJzd2F5Il0sImtyaXNobmEiOlsi4KSV4KWD4KS34KWN4KSjIOCknOClgCIsIuCknOCkryDgpLbgpY3gpLDgpYAg4KSV4KWD4KS34KWN4KSjIiwiZmxvdyJdLCJyYWRoYSI6WyLgpLDgpL7gpKfgpL4g4KSc4KWAIiwi4KSw4KS+4KSn4KWHIOCksOCkvuCkp+ClhyIsImZsb3ciXSwidmlzaG51IjpbIuCkteCkv+Ckt+CljeCko+ClgSDgpJzgpYAiLCLgpZAg4KSo4KSu4KWLIOCkqOCkvuCksOCkvuCkr+Cko+CkvuCkryIsInN3aXJsIl0sImxha3NobWkiOlsi4KSy4KSV4KWN4KS34KWN4KSu4KWAIOCknOClgCIsIuCknOCkryDgpK7gpL7gpIEg4KSy4KSV4KWN4KS34KWN4KSu4KWAIiwicmlzZSJdLCJicmFobWEiOlsi4KSs4KWN4KSw4KS54KWN4KSu4KS+IOCknOClgCIsIuCknOCkryDgpKzgpY3gpLDgpLngpY3gpK7gpKbgpYfgpLUiLCJyaXBwbGUiXSwic2FyYXN3YXRpIjpbIuCkuOCksOCkuOCljeCkteCkpOClgCDgpJzgpYAiLCLgpJzgpK8g4KSu4KS+4KSBIOCkuOCksOCkuOCljeCkteCkpOClgCIsInN0cmluZyJdLCJkdXJnYSI6WyLgpKbgpYHgpLDgpY3gpJfgpL4g4KSc4KWAIiwi4KSc4KSvIOCkruCkvuCkgSDgpKbgpYHgpLDgpY3gpJfgpL4iLCJ0cmVtb3IiXSwia2FsaSI6WyLgpJXgpL7gpLLgpYAg4KSc4KWAIiwi4KSc4KSvIOCkruCkvuCkgSDgpJXgpL7gpLLgpYAiLCJ0cmVtb3IiXSwia2FydGlrZXlhIjpbIuCkleCkvuCksOCljeCkpOCkv+CkleClh+CkryDgpJzgpYAiLCLgpJzgpK8g4KSV4KS+4KSw4KWN4KSk4KS/4KSV4KWH4KSvIiwidHJlbW9yIl0sInN1cnlhIjpbIuCkuOClguCksOCljeCkryDgpJzgpYAiLCLgpZAg4KS44KWC4KSw4KWN4KSv4KS+4KSvIOCkqOCkruCkgyIsInJhZGlhdGUiXX0=');
+        return JSON.parse(new TextDecoder().decode(Uint8Array.from(raw, (c) => c.charCodeAt(0))));
+    } catch (e) {
+        return {};
+    }
+})();
+
+const whisper = (() => {
+    const el = document.createElement('div');
+    el.className = 'whisper';
+    el.lang = 'hi';
+    el.setAttribute('aria-live', 'polite');
+    document.body.appendChild(el);
+    let t = 0;
+    return (text) => {
+        el.textContent = text;
+        el.classList.add('on');
+        clearTimeout(t);
+        t = setTimeout(() => el.classList.remove('on'), 6200);
+    };
+})();
 
 const setChapter = (section) => {
     const scene = section.dataset.scene;
@@ -623,7 +651,7 @@ function buildWorld(canvas) {
         o[k + 2] = r * Math.sin(p * t) + Math.sin(ph) * tube * 0.6;
     });
 
-    const textShape = (label, width) => {
+    const textShape = (label, width, family = '"Inter Tight", "Inter", sans-serif') => {
         const c = document.createElement('canvas');
         c.width = 1200;
         c.height = 520;
@@ -631,7 +659,13 @@ function buildWorld(canvas) {
         g.fillStyle = '#fff';
         g.textAlign = 'center';
         g.textBaseline = 'middle';
-        g.font = `600 ${label.length > 2 ? 300 : 440}px "Inter Tight", "Inter", sans-serif`;
+        let size = label.length > 2 ? 300 : 440;
+        g.font = `600 ${size}px ${family}`;
+        const wide = g.measureText(label).width;
+        if (wide > 1120) {
+            size = Math.floor(size * 1120 / wide);
+            g.font = `600 ${size}px ${family}`;
+        }
         g.fillText(label, 600, 280);
         const data = g.getImageData(0, 0, c.width, c.height).data;
         const px = [];
@@ -739,9 +773,151 @@ function buildWorld(canvas) {
     const state = { x: 0, y: 0, tilt: 0, rotY: 0, mx: 0, my: 0, tmx: 0, tmy: 0, kick: 0 };
     let current = activeScene;
 
+    let reveal = null;
     sceneListeners.push((s) => {
+        if (reveal) return;
         current = s;
         state.kick = 1;
+    });
+
+    const scriptFont = '"Kohinoor Devanagari", "Devanagari Sangam MN", "Noto Sans Devanagari", "Nirmala UI", "Mangal", sans-serif';
+    const glyphShape = (name) => {
+        const key = 'g-' + name;
+        if (!shapes[key]) {
+            const glyph = VEIL[name][0];
+            const long = glyph.length > 2;
+            shapes[key] = textShape(glyph, small ? (long ? 3.1 : 4.8) : (long ? 10.5 : 8.4), scriptFont);
+            staging[key] = { a: '#ffffff', b: '#ffffff', c: '#ffffff', x: 0, y: small ? 1.2 : 0.4, face: true, spin: 0 };
+        }
+        return key;
+    };
+
+    /* Every particle oscillates in one of a dozen modes. One hums quietly
+       through each visit. The base tone is 136.1 Hz, the frequency of the
+       Earth's year, taken eight octaves down to a breath. */
+    const TAU = Math.PI * 2;
+    const BASE = 136.1 / 256;
+    const hash = (i) => { const s = Math.sin(i * 12.9898) * 43758.5453; return s - Math.floor(s); };
+    const MODES = {
+        /* The whole field breathes as one. */
+        breath(x, y, z, i, t, o) {
+            const b = Math.sin(TAU * BASE * t) * 0.06;
+            o[0] = x * b; o[1] = y * b; o[2] = z * b;
+        },
+        /* A standing wave: its nodes never move. */
+        stand(x, y, z, i, t, o) {
+            o[0] = 0;
+            o[1] = Math.sin(x * 1.15) * Math.cos(TAU * BASE * 0.5 * t) * 0.2;
+            o[2] = Math.sin(y * 0.9) * Math.cos(TAU * BASE * 0.5 * t) * 0.08;
+        },
+        /* Each column rises and falls on a parabola, as under gravity. */
+        leap(x, y, z, i, t, o) {
+            const p = (t * 0.55 + x * 0.06 + 10) % 1;
+            o[0] = 0;
+            o[1] = 4 * p * (1 - p) * 0.55 - 0.2;
+            o[2] = 0;
+        },
+        /* A double heartbeat, and a fine tremor between beats. */
+        beat(x, y, z, i, t, o) {
+            const ph = (t * 0.8) % 1;
+            const pulse = Math.exp(-ph * 26) + Math.exp(-Math.abs(ph - 0.2) * 26);
+            const shake = 0.018 * Math.sin(t * 19 + i * 0.37);
+            o[0] = x * pulse * 0.09 + shake;
+            o[1] = y * pulse * 0.09 + shake * 0.6;
+            o[2] = z * pulse * 0.09;
+        },
+        /* Differential rotation: the inside turns faster than the rim. */
+        swirl(x, y, z, i, t, o) {
+            const r = Math.hypot(x, y);
+            const a = Math.sin(t * 0.7) * 0.5 / (0.6 + r * 0.35);
+            const c = Math.cos(a), s = Math.sin(a);
+            o[0] = x * c - y * s - x; o[1] = x * s + y * c - y; o[2] = 0;
+        },
+        /* A travelling wave, left to right. */
+        flow(x, y, z, i, t, o) {
+            const w = x * 1.3 - t * 2.1;
+            o[0] = 0; o[1] = Math.sin(w) * 0.17; o[2] = Math.cos(w) * 0.09;
+        },
+        /* A plucked string: its first three harmonics. */
+        string(x, y, z, i, t, o) {
+            const f = TAU * BASE * 2 * t;
+            o[0] = 0;
+            o[1] = Math.sin(x * 0.8) * Math.sin(f) * 0.12 + Math.sin(x * 1.6) * Math.sin(f * 2) * 0.06 + Math.sin(x * 2.4) * Math.sin(f * 3) * 0.04;
+            o[2] = 0;
+        },
+        /* Particles rise and shimmer like light on water. */
+        rise(x, y, z, i, t, o) {
+            const h = hash(i) * TAU;
+            o[0] = Math.sin(t * 1.3 + h) * 0.04;
+            o[1] = (Math.sin(t * 0.8 + h) * 0.5 + 0.5) * 0.28;
+            o[2] = Math.cos(t * 1.1 + h) * 0.04;
+        },
+        /* A fierce tremor that surges in waves. */
+        tremor(x, y, z, i, t, o) {
+            const surge = 0.5 + 0.5 * Math.sin(t * 2.4);
+            const h = hash(i) * TAU;
+            const a = 0.03 + surge * 0.05;
+            o[0] = Math.sin(t * 23 + h) * a; o[1] = Math.cos(t * 21 + h * 1.3) * a; o[2] = Math.sin(t * 17 + h * 0.7) * a;
+        },
+        /* A heavy, slow sway from a steady base. */
+        sway(x, y, z, i, t, o) {
+            const lean = Math.sin(t * 0.6) * 0.06 * (y + 3);
+            o[0] = lean; o[1] = -Math.abs(lean) * 0.2; o[2] = 0;
+        },
+        /* Ripples leave the centre and travel outward. */
+        ripple(x, y, z, i, t, o) {
+            const r = Math.hypot(x, y, z) + 1e-4;
+            const w = Math.sin(r * 1.6 - t * 1.8) * 0.07;
+            o[0] = x / r * w; o[1] = y / r * w; o[2] = z / r * w;
+        },
+        /* Rings pulse outward, faster than the ripple. */
+        radiate(x, y, z, i, t, o) {
+            const r = Math.hypot(x, y) + 1e-4;
+            const w = Math.max(0, Math.sin(r * 3 - t * 3.4)) * 0.08;
+            o[0] = x / r * w; o[1] = y / r * w; o[2] = 0;
+        }
+    };
+    const field = { mode: MODES[TONE] ? TONE : 'breath', amp: 0.4, goal: 0.4 };
+    const nudge = [0, 0, 0];
+
+    const summon = (name) => {
+        clearTimeout(reveal);
+        current = glyphShape(name);
+        state.kick = 1;
+        field.mode = VEIL[name][2];
+        field.goal = 1;
+        whisper(VEIL[name][1]);
+        reveal = setTimeout(() => {
+            reveal = null;
+            current = activeScene;
+            state.kick = 1;
+            field.mode = MODES[TONE] ? TONE : 'breath';
+            field.goal = 0.4;
+        }, 8000);
+    };
+
+    const names = Object.keys(VEIL);
+
+    let typed = '';
+    addEventListener('keydown', (e) => {
+        if (e.target.closest?.('input, textarea, [contenteditable]') || e.key.length !== 1) return;
+        typed = (typed + e.key.toLowerCase()).slice(-12);
+        const hit = names.find((name) => typed.endsWith(name));
+        if (hit) { typed = ''; summon(hit); }
+    });
+
+    let taps = 0;
+    let tapTimer = 0;
+    let turn = 0;
+    $('.amp')?.addEventListener('click', () => {
+        taps += 1;
+        clearTimeout(tapTimer);
+        tapTimer = setTimeout(() => { taps = 0; }, 600);
+        if (taps === 3 && names.length) {
+            taps = 0;
+            summon(names[turn]);
+            turn = (turn + 1) % names.length;
+        }
     });
 
     const ptr = { on: false, seen: 0 };
@@ -784,7 +960,10 @@ function buildWorld(canvas) {
         scrollVelocity *= 0.82;
         state.kick *= 0.94;
         const spread = blast * 0.05 + state.kick * 0.03;
-        const breathe = 1 + Math.sin(time * 0.6) * 0.012;
+        const breathe = 1 + Math.sin(time * TAU * BASE) * 0.012;
+        field.amp += (field.goal - field.amp) * 0.03;
+        const pulse = reduced ? null : MODES[field.mode];
+        const amp = field.amp;
 
         /* The cursor is a ray through the scene. Particles near it are pushed
            off the ray; springs pull them home; damping settles them. */
@@ -804,9 +983,14 @@ function buildWorld(canvas) {
         for (let i = 0; i < N; i++) {
             const k = i * 3;
             const s = speed[i] * 0.55;
-            let vx = vel[k] + (src[k] * breathe - pos[k]) * s + dir[k] * spread * 0.4;
-            let vy = vel[k + 1] + (src[k + 1] * breathe - pos[k + 1]) * s + dir[k + 1] * spread * 0.4;
-            let vz = vel[k + 2] + (src[k + 2] * breathe - pos[k + 2]) * s + dir[k + 2] * spread * 0.4;
+            let hx = src[k] * breathe, hy = src[k + 1] * breathe, hz = src[k + 2] * breathe;
+            if (pulse) {
+                pulse(src[k], src[k + 1], src[k + 2], i, time, nudge);
+                hx += nudge[0] * amp; hy += nudge[1] * amp; hz += nudge[2] * amp;
+            }
+            let vx = vel[k] + (hx - pos[k]) * s + dir[k] * spread * 0.4;
+            let vy = vel[k + 1] + (hy - pos[k + 1]) * s + dir[k + 1] * spread * 0.4;
+            let vz = vel[k + 2] + (hz - pos[k + 2]) * s + dir[k + 2] * spread * 0.4;
             if (live) {
                 const px = pos[k] - ox, py = pos[k + 1] - oy, pz = pos[k + 2] - oz;
                 const along = px * ux + py * uy + pz * uz;
@@ -861,4 +1045,154 @@ function buildWorld(canvas) {
     };
 
     requestAnimationFrame(frame);
+}
+
+/* ── Sound of the galaxy ────────────────────────────── */
+/* A drone on 136.1 Hz and its overtones, two voices a few cents apart so
+   they beat slowly against each other, in a long synthetic hall. Moving
+   through the field opens the filter and stirs a wind of filtered noise
+   that follows the pointer across the stereo field. */
+
+{
+    const btn = $('#sound');
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (btn && AC) {
+        const HZ = 136.1;
+        let ctx = null;
+        let master, tone, wind, windGain, pan;
+        let on = false;
+        let px = innerWidth / 2, py = innerHeight / 2, pace = 0, lastMove = performance.now();
+
+        const hall = (seconds) => {
+            const len = Math.floor(ctx.sampleRate * seconds);
+            const buf = ctx.createBuffer(2, len, ctx.sampleRate);
+            for (let ch = 0; ch < 2; ch++) {
+                const d = buf.getChannelData(ch);
+                for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.8);
+            }
+            return buf;
+        };
+
+        const pink = (seconds) => {
+            const len = Math.floor(ctx.sampleRate * seconds);
+            const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+            const d = buf.getChannelData(0);
+            let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+            for (let i = 0; i < len; i++) {
+                const w = Math.random() * 2 - 1;
+                b0 = 0.99886 * b0 + w * 0.0555179; b1 = 0.99332 * b1 + w * 0.0750759;
+                b2 = 0.969 * b2 + w * 0.153852; b3 = 0.8665 * b3 + w * 0.3104856;
+                b4 = 0.55 * b4 + w * 0.5329522; b5 = -0.7616 * b5 - w * 0.016898;
+                d[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * 0.5362) * 0.11;
+                b6 = w * 0.115926;
+            }
+            return buf;
+        };
+
+        const build = () => {
+            ctx = new AC();
+            master = ctx.createGain();
+            master.gain.value = 0;
+            const verb = ctx.createConvolver();
+            verb.buffer = hall(6);
+            const wet = ctx.createGain();
+            wet.gain.value = 0.7;
+            const dry = ctx.createGain();
+            dry.gain.value = 0.5;
+            master.connect(dry).connect(ctx.destination);
+            master.connect(verb).connect(wet).connect(ctx.destination);
+
+            tone = ctx.createBiquadFilter();
+            tone.type = 'lowpass';
+            tone.frequency.value = 480;
+            tone.Q.value = 4;
+            tone.connect(master);
+            const voice = (f, type, g, cents = 0) => {
+                const o = ctx.createOscillator();
+                o.type = type;
+                o.frequency.value = f;
+                o.detune.value = cents;
+                const v = ctx.createGain();
+                v.gain.value = g;
+                o.connect(v).connect(tone);
+                o.start();
+            };
+            voice(HZ / 2, 'sine', 0.26);
+            voice(HZ, 'sine', 0.18);
+            voice(HZ, 'sine', 0.14, 7);
+            voice(HZ * 1.5, 'triangle', 0.045, -3);
+            voice(HZ * 2, 'triangle', 0.035, 4);
+            voice(HZ * 3, 'sine', 0.014);
+
+            const lfo = ctx.createOscillator();
+            lfo.frequency.value = HZ / 256;
+            const depth = ctx.createGain();
+            depth.gain.value = 120;
+            lfo.connect(depth).connect(tone.frequency);
+            lfo.start();
+
+            const noise = ctx.createBufferSource();
+            noise.buffer = pink(5);
+            noise.loop = true;
+            wind = ctx.createBiquadFilter();
+            wind.type = 'bandpass';
+            wind.frequency.value = 1400;
+            wind.Q.value = 1.1;
+            windGain = ctx.createGain();
+            windGain.gain.value = 0.015;
+            noise.connect(wind).connect(windGain);
+            if (ctx.createStereoPanner) {
+                pan = ctx.createStereoPanner();
+                windGain.connect(pan).connect(master);
+            } else {
+                windGain.connect(master);
+            }
+            noise.start();
+        };
+
+        addEventListener('pointermove', (e) => {
+            const now = performance.now();
+            const dist = Math.hypot(e.clientX - px, e.clientY - py);
+            pace = Math.max(pace, clamp(dist / Math.max(8, now - lastMove) / 2.2, 0, 1));
+            px = e.clientX;
+            py = e.clientY;
+            lastMove = now;
+        }, { passive: true });
+
+        const steer = () => {
+            if (!on) return;
+            const t = ctx.currentTime;
+            const stir = clamp(Math.max(pace, energy), 0, 1);
+            pace *= 0.92;
+            tone.frequency.setTargetAtTime(480 + stir * 2200, t, 0.12);
+            windGain.gain.setTargetAtTime(0.015 + stir * 0.32, t, 0.1);
+            wind.frequency.setTargetAtTime(700 + (1 - py / innerHeight) * 2600, t, 0.15);
+            pan?.pan.setTargetAtTime(clamp((px / innerWidth) * 2 - 1, -1, 1) * 0.8, t, 0.15);
+            requestAnimationFrame(steer);
+        };
+
+        const set = (next) => {
+            if (!ctx) build();
+            on = next;
+            ctx.resume();
+            master.gain.setTargetAtTime(on ? 0.5 : 0, ctx.currentTime, on ? 0.9 : 0.35);
+            btn.classList.toggle('on', on);
+            btn.setAttribute('aria-pressed', String(on));
+            try { localStorage.setItem('vh-sound', on ? '1' : '0'); } catch (e) {}
+            if (on) requestAnimationFrame(steer);
+        };
+
+        btn.addEventListener('click', () => set(!on));
+
+        let wanted = false;
+        try { wanted = localStorage.getItem('vh-sound') === '1'; } catch (e) {}
+        if (wanted) {
+            const wake = (e) => {
+                if (e.target.closest?.('#sound')) return;
+                removeEventListener('pointerdown', wake);
+                if (!on) set(true);
+            };
+            addEventListener('pointerdown', wake);
+        }
+    }
 }

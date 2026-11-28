@@ -1170,6 +1170,62 @@ main { position: relative; z-index: 5; }
 .badges img { filter: grayscale(1) contrast(1.1); mix-blend-mode: luminosity; }
 ::selection { background: var(--fg); color: var(--bg); }
 
+/* One tone per visit: blue, gold or violet, each on its own night. */
+:root { --night: #040a1e; --pbg: var(--night); }
+.loader { background: var(--night); }
+
+.sound {
+    position: fixed;
+    right: var(--pad);
+    bottom: 22px;
+    z-index: 70;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    height: 36px;
+    padding: 0 14px 0 12px;
+    border-radius: 999px;
+    border: 1px solid color-mix(in oklab, var(--pfg) 30%, transparent);
+    background: color-mix(in oklab, var(--pbg) 40%, transparent);
+    -webkit-backdrop-filter: blur(16px) saturate(1.8);
+    backdrop-filter: blur(16px) saturate(1.8);
+    color: var(--pfg);
+    font: 500 10px/1 var(--mono);
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    cursor: pointer;
+}
+.sound:focus:not(:focus-visible) { outline: none; }
+.sound-bars { display: inline-flex; align-items: center; gap: 2px; height: 14px; }
+.sound-bars i { width: 2px; height: 100%; border-radius: 1px; background: currentColor; transform: scaleY(0.25); transition: transform 0.4s var(--ease); }
+.sound.on .sound-bars i { animation: bars 1.1s ease-in-out infinite alternate; }
+.sound.on .sound-bars i:nth-child(2) { animation-delay: -0.3s; }
+.sound.on .sound-bars i:nth-child(3) { animation-delay: -0.6s; }
+.sound.on .sound-bars i:nth-child(4) { animation-delay: -0.15s; }
+.sound.on .sound-bars i:nth-child(5) { animation-delay: -0.45s; }
+@keyframes bars { from { transform: scaleY(0.2); } to { transform: scaleY(1); } }
+@media (max-width: 640px) { .sound { bottom: 16px; right: 16px; } .sound-label { display: none; } .sound { padding: 0 11px; } }
+.whisper {
+    position: fixed;
+    left: 50%;
+    bottom: 9vh;
+    z-index: 80;
+    padding: 12px 26px;
+    border-radius: 999px;
+    font: 500 clamp(16px, 1.6vw, 22px) / 1.2 "Kohinoor Devanagari", "Devanagari Sangam MN", "Noto Sans Devanagari", "Nirmala UI", sans-serif;
+    letter-spacing: 0.04em;
+    color: var(--pfg);
+    background: color-mix(in oklab, var(--pbg) 40%, transparent);
+    -webkit-backdrop-filter: blur(18px) saturate(1.8);
+    backdrop-filter: blur(18px) saturate(1.8);
+    border: 1px solid color-mix(in oklab, var(--pfg) 25%, transparent);
+    transform: translate3d(-50%, 30px, 0);
+    opacity: 0;
+    pointer-events: none;
+    transition: transform 1s var(--ease), opacity 0.8s ease;
+}
+.whisper.on { transform: translate3d(-50%, 0, 0); opacity: 1; }
+
 /* The cover stands alone. Past it, navigation floats in on glass. */
 .bar {
     top: 14px;

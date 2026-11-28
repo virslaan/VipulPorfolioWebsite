@@ -40,14 +40,20 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Inter:wght@400;500&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
     <script>
         (function () {
-            var a = ['#ffd60a', '#c6ff3d', '#2bf5a8', '#ff5fa2', '#4d7cff', '#a98bff'], last = -1, i;
-            try { var v = localStorage.getItem('vh-accent'); if (v !== null) last = +v; } catch (e) {}
+            var a = [
+                ['stand', '#5b8cff', '#040a1e'],
+                ['leap', '#ffd23f', '#120d02'],
+                ['beat', '#a58cff', '#0b0718']
+            ], last = -1, i, r = document.documentElement;
+            try { var v = localStorage.getItem('vh-tone'); if (v !== null) last = +v; } catch (e) {}
             do { i = Math.floor(Math.random() * a.length); } while (i === last && a.length > 1);
-            try { localStorage.setItem('vh-accent', i); } catch (e) {}
-            document.documentElement.style.setProperty('--accent', a[i]);
+            try { localStorage.setItem('vh-tone', i); } catch (e) {}
+            r.dataset.tone = a[i][0];
+            r.style.setProperty('--accent', a[i][1]);
+            r.style.setProperty('--night', a[i][2]);
         })();
     </script>
-    <link rel="stylesheet" href="css/film.css?v=20261128i">
+    <link rel="stylesheet" href="css/film.css?v=20261128q">
     <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
     <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
     <link rel="icon" type="image/png" sizes="192x192" href="assets/favicon-192.png">
@@ -231,6 +237,7 @@
 <div class="vignette" aria-hidden="true"></div>
 <div class="cur" id="cur" aria-hidden="true"><b>View</b></div>
 <div class="cur-dot" id="curDot" aria-hidden="true"></div>
+<button class="sound" id="sound" type="button" aria-pressed="false" aria-label="Sound" data-cursor="Listen"><span class="sound-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="sound-label">Sound</span></button>
 
 <header class="bar">
     <a class="mark" href="#top" aria-label="Vipul H. Harihar, back to the top"><b>VH</b><span>Vipul Rules</span></a>
@@ -280,7 +287,7 @@
             <h1 class="title" aria-label="Vipul H. Harihar">
                 <span class="line" data-split="0">Vipul H.</span> <span class="line" data-split="8">Harihar</span>
             </h1>
-            <p class="tagline rv" style="--d:1.3s" aria-label="Computer Scientist, Technology Expert, Algorithmic Expert and AI Architect">Computer Scientist <i>&amp;</i> <span class="rot" aria-hidden="true"><b class="on">Technology Expert</b><b>Algorithmic Expert</b><b>AI Architect</b></span></p>
+            <p class="tagline rv" style="--d:1.3s" aria-label="Computer Scientist, Technology Expert, Algorithmic Expert and AI Architect">Computer Scientist <i class="amp">&amp;</i> <span class="rot" aria-hidden="true"><b class="on">Technology Expert</b><b>Algorithmic Expert</b><b>AI Architect</b></span></p>
         </div>
         <ul class="open-meta rv" style="--d:1.5s">
             <li>Based in <b>New York City</b></li>
@@ -660,7 +667,7 @@
 <script type="importmap">
 { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
 </script>
-<script type="module" src="js/film.js?v=20261128i"></script>
+<script type="module" src="js/film.js?v=20261128q"></script>
 <script>
 setTimeout(function () {
     if (window.__film) return;
