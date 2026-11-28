@@ -136,6 +136,19 @@ const counter = new IntersectionObserver((entries) => {
     });
 }, { threshold: 0.6 });
 
+$$('.rot').forEach((rot) => {
+    const items = $$('b', rot);
+    if (reduced || items.length < 2) return;
+    let at = 0;
+    setInterval(() => {
+        const prev = items[at];
+        at = (at + 1) % items.length;
+        items.forEach((b) => b.classList.remove('out'));
+        prev.classList.replace('on', 'out');
+        items[at].classList.add('on');
+    }, 2600);
+});
+
 $$('[data-since]').forEach((cell) => {
     const since = new Date(cell.dataset.since);
     const days = cell.querySelector('[data-to]');
