@@ -574,6 +574,8 @@ main { position: relative; z-index: 5; }
 
 .num strong sup { font-size: 0.4em; vertical-align: top; }
 .num > span { display: block; margin-top: 16px; max-width: 200px; font-size: 13px; color: var(--ink-2); }
+.num > .uptime { margin-top: 14px; font-family: var(--mono, ui-monospace, monospace); font-size: 12px; letter-spacing: 0.08em; white-space: pre; color: var(--ink); font-variant-numeric: tabular-nums; }
+.num > .uptime + span { margin-top: 8px; }
 
 /* Work: a pinned strip of glass in perspective */
 .work { padding: 0; display: block; }

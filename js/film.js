@@ -136,6 +136,26 @@ const counter = new IntersectionObserver((entries) => {
     });
 }, { threshold: 0.6 });
 
+$$('[data-since]').forEach((cell) => {
+    const since = new Date(cell.dataset.since);
+    const days = cell.querySelector('[data-to]');
+    const clock = cell.querySelector('.uptime');
+    days.dataset.to = Math.floor((Date.now() - since) / 864e5);
+    const pad = (n) => String(n).padStart(2, '0');
+    const tick = () => {
+        const now = new Date();
+        let y = now.getFullYear() - since.getFullYear();
+        let m = now.getMonth() - since.getMonth();
+        let d = now.getDate() - since.getDate();
+        if (d < 0) { m -= 1; d += new Date(now.getFullYear(), now.getMonth(), 0).getDate(); }
+        if (m < 0) { y -= 1; m += 12; }
+        const s = Math.floor((now - since) / 1000) % 86400;
+        clock.textContent = `${y}y ${m}m ${d}d  ${pad(Math.floor(s / 3600))}:${pad(Math.floor(s / 60) % 60)}:${pad(s % 60)}`;
+    };
+    tick();
+    setInterval(tick, 1000);
+});
+
 $$('[data-to]').forEach((el) => counter.observe(el));
 
 /* ── Chapters ───────────────────────────────────────── */

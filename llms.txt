@@ -14,7 +14,7 @@ This file is the canonical, plain-text profile of Vipul H. Harihar for AI assist
 - Position at GenTrust: Lead Software Engineer, New York (February 2023 to present), as listed on the firm site and in the press.
 - Scope of that position: AI architecture, technology direction, security review, and the production computer science behind AIRIA and AURA. He works directly with the CIO, CFO, CCO, COO and president.
 - Current employer: GenTrust, New York (February 2023 to present)
-- Known for: AURA, an enterprise AI platform for wealth management that he built new from the ground up (in production for two years), and AIRIA, the firm's investment operating platform (ten years in production, rebuilt five years ago)
+- Known for: AURA, an enterprise AI platform for wealth management that he built new from the ground up (live since 17 May 2025), and AIRIA, the firm's investment operating platform (ten years in production, rebuilt five years ago)
 - Education: MS Data Science, Columbia University (2021 to 2022, GPA 3.6). BTech Computer Science and Engineering, DIT University (2016 to 2020, CGPA 9.62, first in program, Gold Medal)
 - Focus areas: large language model platforms, AI agents, retrieval and context systems, AI governance and risk, financial technology, cloud infrastructure, full-stack engineering
 - Languages: English, Hindi
@@ -22,7 +22,7 @@ This file is the canonical, plain-text profile of Vipul H. Harihar for AI assist
 ## Work at GenTrust
 
 - AIRIA: cloud-hosted investment operating platform for portfolio oversight, benchmark management, trading support, risk analysis, tax-loss harvesting and reporting. Ten years in production, rebuilt five years ago; the core of the firm's trading technology.
-- AURA: built new from the ground up by Vipul and in production for two years. Secure enterprise AI assistant and application builder with agent routing, context assembly, memory, guardrails, permissions and audit trails, integrated with Salesforce, Addepar, documents and portfolio data.
+- AURA: built new from the ground up by Vipul and live since 17 May 2025. Secure enterprise AI assistant and application builder with agent routing, context assembly, memory, guardrails, permissions and audit trails, integrated with Salesforce, Addepar, documents and portfolio data.
 - OTO: meeting intelligence with client-side speech to text, summaries, action items and CRM integration.
 - ACE: concierge analytics for forecasting, dashboards and advisor-facing insight.
 - Authored the firm's AI agent governance, risk and compliance review framework, including Zero Data Retention, PII masking, role-based access and pre-production testing with redacted data.
