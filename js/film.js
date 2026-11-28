@@ -146,8 +146,24 @@ const railLinks = $$('.rail a');
 let activeScene = chapters[0]?.dataset.scene || 'monogram';
 let sceneListeners = [];
 
+const PAIRS = {
+    bc: ['#000000', '#00f0ff'],
+    cb: ['#00f0ff', '#000000'],
+    bw: ['#000000', '#ffffff'],
+    wb: ['#ffffff', '#000000']
+};
+let pairFg = '#00f0ff';
+let pairBg = '#000000';
+
 const setChapter = (section) => {
     const scene = section.dataset.scene;
+    const pair = PAIRS[section.dataset.pair] || PAIRS.bc;
+    if (pair[1] !== pairFg || pair[0] !== pairBg) {
+        [pairBg, pairFg] = pair;
+        document.documentElement.style.setProperty('--pbg', pairBg);
+        document.documentElement.style.setProperty('--pfg', pairFg);
+        document.querySelector('meta[name="theme-color"]')?.setAttribute('content', pairBg);
+    }
     const index = chapters.indexOf(section);
     railLinks.forEach((a, i) => a.classList.toggle('on', i === index));
     if (chapterLabel) {
@@ -407,10 +423,10 @@ function buildWorld(canvas) {
         uTime: { value: 0 },
         uSize: { value: small ? 2.4 : 2.2 },
         uPixel: { value: dpr },
-        uA: { value: new THREE.Color('#ffffff') },
-        uB: { value: new THREE.Color('#ffffff') },
-        uC: { value: new THREE.Color('#ffffff') },
-        uAlpha: { value: small ? 0.45 : 0.55 },
+        uA: { value: new THREE.Color('#00f0ff') },
+        uB: { value: new THREE.Color('#00f0ff') },
+        uC: { value: new THREE.Color('#00f0ff') },
+        uAlpha: { value: small ? 0.6 : 0.72 },
         uE: { value: 0 }
     };
 
@@ -418,7 +434,7 @@ function buildWorld(canvas) {
         uniforms,
         transparent: true,
         depthWrite: false,
-        blending: THREE.AdditiveBlending,
+        blending: THREE.NormalBlending,
         vertexShader: /* glsl */`
             attribute float aSeed;
             attribute float aHeat;
@@ -461,7 +477,6 @@ function buildWorld(canvas) {
                 float a = smoothstep(0.5, mix(0.18, 0.0, uE), d);
                 float t = fract(vSeed * 0.6 + vHue + uTime * 0.04);
                 vec3 col = t < 0.5 ? mix(uA, uB, t * 2.0) : mix(uB, uC, t * 2.0 - 1.0);
-                col = mix(col, vec3(0.0, 0.94, 1.0), max(uE, smoothstep(0.05, 0.6, vHeat)));
                                 float fog = clamp(1.35 - (vDepth - 6.0) / 9.0, 0.25, 1.0);
                 gl_FragColor = vec4(col, a * min(1.0, uAlpha * (1.0 + vHeat * 1.6)) * fog * (1.0 - uE * 0.35));
             }
@@ -764,12 +779,12 @@ function buildWorld(canvas) {
         group.rotation.x = state.tilt + state.my * 0.35;
         group.position.set(state.x, state.y, 0);
 
-        tintA.set(stage.a);
-        tintB.set(stage.b);
-        uniforms.uA.value.lerp(tintA, 0.03);
-        uniforms.uB.value.lerp(tintB, 0.03);
-        tintC.set(stage.c);
-        uniforms.uC.value.lerp(tintC, 0.03);
+        tintA.set(pairFg);
+        tintB.set(pairFg);
+        uniforms.uA.value.lerp(tintA, 0.06);
+        uniforms.uB.value.lerp(tintB, 0.06);
+        tintC.set(pairFg);
+        uniforms.uC.value.lerp(tintC, 0.06);
 
         camera.position.x = state.mx * 0.7;
         camera.position.y = -state.my * 0.5;
