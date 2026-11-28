@@ -569,6 +569,35 @@ function buildWorld(canvas) {
         o[k + 2] = Math.sin(th) * r;
     });
 
+    shapes.vortex = make((i, o, k) => {
+        const role = i % 20;
+        if (role < 2) {
+            const r = Math.pow(Math.random(), 2.2) * 0.55;
+            const a = Math.random() * Math.PI * 2;
+            o[k] = Math.cos(a) * r;
+            o[k + 1] = gauss() * 0.12 * (1 - r);
+            o[k + 2] = Math.sin(a) * r;
+            return;
+        }
+        if (role < 4) {
+            const r = 0.6 + Math.sqrt(Math.random()) * 5.8;
+            const a = Math.random() * Math.PI * 2;
+            o[k] = Math.cos(a) * r;
+            o[k + 1] = gauss() * 0.05;
+            o[k + 2] = Math.sin(a) * r;
+            return;
+        }
+        const t = Math.pow(Math.random(), 0.85);
+        const r = 0.3 + t * 5.6;
+        const arm = (i % 2) * Math.PI;
+        const lane = role % 3 === 0 ? 0.32 : 0;
+        const spread = lane ? 0.035 + t * 0.05 : 0.07 + t * 0.16;
+        const th = arm + lane + Math.log(r / 0.3) * 2.1 + gauss() * spread;
+        o[k] = Math.cos(th) * r;
+        o[k + 1] = gauss() * 0.06 * (1.2 - t);
+        o[k + 2] = Math.sin(th) * r;
+    });
+
     shapes.knot = make((i, o, k) => {
         const t = Math.random() * Math.PI * 2;
         const p = 2;
@@ -679,7 +708,7 @@ function buildWorld(canvas) {
     const wide = !small;
     const staging = {
         monogram: { a: '#ffffff', b: '#ffffff', c: '#ffffff', x: wide ? 2.6 : 0, y: wide ? 0.9 : 1.6, face: true, spin: 0 },
-        cover: { a: '#ffffff', b: '#ffffff', c: '#ffffff', x: 0, y: wide ? 0.3 : 0.8, spin: 0.1, tilt: 1.2, shape: 'galaxy' },
+        cover: { a: '#ffffff', b: '#ffffff', c: '#ffffff', x: 0, y: wide ? 0.3 : 0.8, spin: 0.14, tilt: 1.05, shape: 'vortex' },
         sphere: { a: '#ffffff', b: '#ffffff', c: '#ffffff', x: wide ? 3.0 : 0, y: 0, spin: 0.12 },
         wave: { a: '#ffffff', b: '#ffffff', c: '#ffffff', x: 0, y: wide ? -1.6 : -2.2, face: true, spin: 0 },
         tesseract: { a: '#ffffff', b: '#ffffff', c: '#ffffff', x: 0, y: 0.2, spin: 0.08 },
