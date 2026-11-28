@@ -3,7 +3,7 @@
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://virslaan.github.io/VipulPorfolioWebsite/</loc>
-    <lastmod>2026-11-07</lastmod>
+    <lastmod>2026-11-27</lastmod>
     <priority>1.0</priority>
     <image:image>
       <image:loc>https://virslaan.github.io/VipulPorfolioWebsite/assets/img/og-card.jpg</image:loc>
@@ -11,17 +11,17 @@
   </url>
   <url>
     <loc>https://virslaan.github.io/VipulPorfolioWebsite/press.html</loc>
-    <lastmod>2026-11-07</lastmod>
+    <lastmod>2026-11-27</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://virslaan.github.io/VipulPorfolioWebsite/llms.txt</loc>
-    <lastmod>2026-11-07</lastmod>
+    <lastmod>2026-11-27</lastmod>
     <priority>0.5</priority>
   </url>
   <url>
     <loc>https://virslaan.github.io/VipulPorfolioWebsite/Vipul_Harihar_CV_2026.pdf</loc>
-    <lastmod>2026-11-07</lastmod>
+    <lastmod>2026-11-27</lastmod>
     <priority>0.6</priority>
   </url>
 </urlset>

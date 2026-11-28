@@ -1,0 +1,374 @@
+/* =====================================================
+   CINEMATIC STAGE
+   Dark theater, champagne type, glass in depth.
+   Loaded after styles.css. Scoped to body.cinema.
+   ===================================================== */
+
+html:has(body.cinema) { scroll-padding-top: 92px; }
+
+body.cinema {
+    --white: #090b10;
+    --grey: #12151c;
+    --ink: #f4f0e8;
+    --ink-2: #c9c2b4;
+    --ink-3: #8f8778;
+    --hair: rgba(244, 240, 232, 0.12);
+    --hair-soft: rgba(244, 240, 232, 0.07);
+    --gold: #e4d2b0;
+    --gold-dim: rgba(228, 210, 176, 0.55);
+    background:
+        radial-gradient(90% 50% at 50% -10%, rgba(228, 210, 176, 0.08), transparent 55%),
+        #07080c;
+    color: var(--ink);
+}
+
+body.cinema::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    pointer-events: none;
+    opacity: 0.18;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='.55'/></svg>");
+}
+
+body.cinema ::selection { background: rgba(228, 210, 176, 0.28); color: #fff; }
+
+body.cinema .hero-name,
+body.cinema .sec-title,
+body.cinema .statement-text,
+body.cinema .band-title,
+body.cinema .sheet-title,
+body.cinema .press-hero .sec-title {
+    font-family: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+    font-weight: 500;
+    letter-spacing: -0.03em;
+}
+
+/* ── Navigation ─────────────────────────────────────── */
+
+body.cinema .nav-pill {
+    background: rgba(10, 12, 16, 0.72);
+    border-color: rgba(244, 240, 232, 0.14);
+    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+}
+
+body.cinema .nav.lifted .nav-pill { background: rgba(10, 12, 16, 0.88); }
+
+body.cinema .nav-mark,
+body.cinema .nav-cta,
+body.cinema .btn,
+body.cinema .ig-follow {
+    background: var(--gold);
+    color: #14110c;
+}
+
+body.cinema .nav-set a { color: rgba(244, 240, 232, 0.62); padding: 8px 11px; }
+body.cinema .nav-set a:hover,
+body.cinema .nav-set a.on { color: #fff; }
+body.cinema .nav-indicator { background: rgba(244, 240, 232, 0.08); }
+body.cinema .nav-toggle span { background: var(--ink); }
+
+body.cinema .nav-sheet {
+    background: rgba(7, 8, 12, 0.94);
+    color: var(--ink);
+}
+
+/* ── Depth on the cover ─────────────────────────────── */
+
+body.cinema .hero--orbit { perspective: 1400px; }
+
+body.cinema .hero--orbit .hero-copy {
+    transform: translateZ(48px);
+    text-shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+}
+
+body.cinema .orbit-light {
+    background: radial-gradient(circle at var(--lx, 50%) var(--ly, 40%), rgba(228, 210, 176, 0.28), transparent 42%);
+}
+
+/* ── Sections that were paper-light ─────────────────── */
+
+body.cinema #experience {
+    background:
+        radial-gradient(80% 60% at 0% 0%, rgba(228, 210, 176, 0.08), transparent 55%),
+        #0c0b09;
+    color: var(--ink);
+}
+
+body.cinema #experience .role-head:hover,
+body.cinema #experience .role-head[aria-expanded="true"] {
+    background: rgba(228, 210, 176, 0.06);
+}
+
+body.cinema #projects {
+    background:
+        radial-gradient(70% 80% at 100% 0%, rgba(90, 140, 120, 0.12), transparent 50%),
+        #0a0e0c;
+}
+
+body.cinema #projects .tile {
+    border-color: rgba(244, 240, 232, 0.08);
+    box-shadow: 0 24px 60px -36px rgba(0, 0, 0, 0.8);
+}
+
+body.cinema #recognition {
+    background:
+        radial-gradient(70% 80% at 100% 0%, rgba(228, 210, 176, 0.12), transparent 55%),
+        #0c0b09;
+    color: var(--ink);
+}
+
+body.cinema #recognition .award-note { color: var(--ink-2); }
+body.cinema #recognition .award:first-child .award-name { color: var(--gold); }
+body.cinema #recognition .awards,
+body.cinema #recognition .award { border-color: rgba(228, 210, 176, 0.16); }
+
+body.cinema .news-card:hover { background: #1a1e28; }
+body.cinema .news-card--static:hover { background: #1a1e28; }
+
+body.cinema .field input:focus,
+body.cinema .field textarea:focus { border-color: rgba(228, 210, 176, 0.45); }
+
+body.cinema .site-cursor[data-theme="contact"],
+body.cinema .site-cursor[data-theme="work"],
+body.cinema .site-cursor[data-theme="experience"],
+body.cinema .site-cursor[data-theme="projects"],
+body.cinema .site-cursor[data-theme="recognition"],
+body.cinema .site-cursor[data-theme="resume"],
+body.cinema .site-cursor[data-theme="editorial"] { color: var(--gold); }
+
+/* ── Glass cards in perspective ─────────────────────── */
+
+body.cinema .card,
+body.cinema .tile,
+body.cinema .news-card,
+body.cinema .badge,
+body.cinema .school,
+body.cinema .sheet-panel {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.02));
+    border: 1px solid rgba(244, 240, 232, 0.1);
+    box-shadow:
+        0 30px 80px -36px rgba(0, 0, 0, 0.85),
+        inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    transform-style: preserve-3d;
+}
+
+body.cinema .card:hover,
+body.cinema .tile:hover,
+body.cinema .news-card:hover,
+body.cinema .badge:hover {
+    box-shadow:
+        0 40px 90px -30px rgba(0, 0, 0, 0.9),
+        0 0 0 1px rgba(228, 210, 176, 0.2);
+}
+
+body.cinema .tilt.is-tilting {
+    transform: perspective(900px) rotateX(var(--ty, 0deg)) rotateY(var(--tx, 0deg)) translateZ(16px) !important;
+}
+
+/* ── The public record, in orbit ────────────────────── */
+
+.record {
+    position: relative;
+    padding: 120px 0 80px;
+    background:
+        radial-gradient(60% 50% at 50% 42%, rgba(228, 210, 176, 0.09), transparent 62%),
+        #07080c;
+    overflow: hidden;
+}
+
+.record .sec-sub { max-width: 560px; }
+
+.web-stage {
+    position: relative;
+    margin-top: 10px;
+    min-height: 0;
+}
+
+.web-stage.is-live {
+    height: min(720px, 78vh);
+    min-height: 520px;
+    perspective: 1200px;
+    cursor: grab;
+}
+
+.web-stage.is-live:active { cursor: grabbing; }
+
+.web-lines {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+.web-core {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    z-index: 120;
+    transform: translate(-50%, -50%);
+    text-align: center;
+    pointer-events: none;
+}
+
+.web-core span {
+    display: grid;
+    place-items: center;
+    width: 72px;
+    height: 72px;
+    margin: 0 auto 12px;
+    border-radius: 50%;
+    border: 1px solid rgba(228, 210, 176, 0.45);
+    background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.16), rgba(20, 16, 10, 0.2) 42%, rgba(7, 8, 12, 0.4));
+    box-shadow: 0 0 0 12px rgba(228, 210, 176, 0.05), 0 20px 60px rgba(0, 0, 0, 0.45);
+    font-size: 13px;
+    letter-spacing: 0.14em;
+    color: var(--gold);
+}
+
+.web-core strong {
+    display: block;
+    font-family: "Cormorant Garamond", Georgia, serif;
+    font-size: 1.65rem;
+    font-weight: 500;
+    letter-spacing: -0.03em;
+}
+
+.web-core em {
+    display: block;
+    margin-top: 4px;
+    font-style: normal;
+    font-size: 0.75rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--gold-dim);
+}
+
+.web-orbit { position: absolute; inset: 0; transform-style: preserve-3d; }
+
+.web-node {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 132px;
+    padding: 14px 14px 13px;
+    border-radius: 16px;
+    border: 1px solid rgba(244, 240, 232, 0.14);
+    background: rgba(12, 14, 18, 0.72);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+    box-shadow: 0 18px 40px -24px rgba(0, 0, 0, 0.9);
+    color: var(--ink);
+    transform-origin: center center;
+    will-change: transform, opacity;
+}
+
+.web-node span {
+    display: block;
+    margin-bottom: 4px;
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--gold);
+}
+
+.web-node strong {
+    display: block;
+    font-size: 0.92rem;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    line-height: 1.3;
+}
+
+.web-node:hover {
+    border-color: rgba(228, 210, 176, 0.55);
+    background: rgba(22, 20, 16, 0.88);
+}
+
+.web-stage.is-marquee {
+    height: auto;
+    min-height: 0;
+    margin: 6px 0 8px;
+    overflow: hidden;
+    cursor: default;
+}
+
+.web-stage.is-marquee .web-lines,
+.web-stage.is-marquee .web-core { display: none; }
+
+.web-stage.is-marquee .web-orbit {
+    position: relative;
+    display: flex;
+    gap: 12px;
+    width: max-content;
+    padding: 8px 0 18px;
+    animation: web-drift 46s linear infinite;
+}
+
+.web-stage.is-marquee:hover .web-orbit { animation-play-state: paused; }
+
+.web-stage.is-marquee .web-node {
+    position: relative;
+    left: auto;
+    top: auto;
+    flex: none;
+    width: 176px;
+    opacity: 1 !important;
+    transform: none !important;
+}
+
+@keyframes web-drift {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+}
+
+.web-index {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px 22px;
+    margin-top: 8px;
+    padding-top: 28px;
+    border-top: 1px solid var(--hair);
+}
+
+.web-stage.is-live + .wrap .web-index,
+.record .web-index { margin-top: 0; }
+
+.web-index a {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--hair-soft);
+}
+
+.web-index a strong { font-weight: 500; letter-spacing: -0.02em; }
+.web-index a span { font-size: 0.8125rem; color: var(--ink-3); }
+.web-index a:hover strong { color: var(--gold); }
+
+.record-note {
+    margin-top: 22px;
+    max-width: 640px;
+    font-size: 0.875rem;
+    color: var(--ink-3);
+}
+
+@media (max-width: 900px) {
+    .web-stage.is-live:not(.is-marquee) { height: 560px; min-height: 480px; }
+    .web-node { width: 138px; padding: 11px; }
+    .web-node strong { font-size: 0.82rem; }
+    .web-index { grid-template-columns: 1fr; }
+    .record { padding: 88px 0 48px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .web-stage.is-live { height: auto; min-height: 0; }
+    .web-orbit,
+    .web-lines,
+    .web-core { display: none; }
+    body.cinema::before { display: none; }
+}
