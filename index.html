@@ -16,7 +16,7 @@
     <link rel="me" href="https://www.quora.com/profile/Vipul-Rules-1">
     <link rel="me" href="https://www.wikidata.org/wiki/Q142081770">
     <link rel="me" href="https://www.youtube.com/@vipulrules">
-    <meta name="theme-color" content="#efeee9">
+    <meta name="theme-color" content="#04050d">
 
     <meta property="og:site_name" content="Vipul H. Harihar">
     <meta property="og:type" content="profile">
@@ -37,8 +37,8 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/film.css?v=20261127g">
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Space+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/film.css?v=20261127j">
     <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
     <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
     <link rel="icon" type="image/png" sizes="192x192" href="assets/favicon-192.png">
@@ -219,10 +219,12 @@
 </div>
 
 <canvas id="world" aria-hidden="true"></canvas>
+<canvas id="shots" aria-hidden="true"></canvas>
 <div class="vignette" aria-hidden="true"></div>
 <div class="grain" aria-hidden="true"></div>
 <div class="cur" id="cur" aria-hidden="true"><b>View</b></div>
 <div class="cur-dot" id="curDot" aria-hidden="true"></div>
+<div class="hud" aria-hidden="true"><span>Δx <b id="hudX">10.00</b></span><i></i><span>Δp <b id="hudE">0.00</b></span><span>≥ <em>ħ</em>/2</span></div>
 
 <header class="bar">
     <a class="mark" href="#top" aria-label="Vipul H. Harihar, back to the top"><b>VH</b><span>Vipul Rules</span></a>
@@ -652,7 +654,7 @@
 <script type="importmap">
 { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
 </script>
-<script type="module" src="js/film.js?v=20261127g"></script>
+<script type="module" src="js/film.js?v=20261127j"></script>
 <script>
 setTimeout(function () {
     if (window.__film) return;

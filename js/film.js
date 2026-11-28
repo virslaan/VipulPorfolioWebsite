@@ -48,6 +48,21 @@ $$('[data-split]').forEach((el) => {
     }
 });
 
+/* One continuous gradient across the surname, although each letter animates alone. */
+const measureName = () => {
+    $$('.title .line + .line').forEach((line) => {
+        const chars = $$('.c', line);
+        if (!chars.length) return;
+        const x0 = chars[0].offsetLeft;
+        const last = chars[chars.length - 1];
+        line.style.setProperty('--lw', (last.offsetLeft + last.offsetWidth - x0) + 'px');
+        chars.forEach((c) => c.style.setProperty('--cx', (c.offsetLeft - x0) + 'px'));
+    });
+};
+measureName();
+document.fonts?.ready.then(measureName);
+addEventListener('resize', measureName);
+
 $$('[data-words]').forEach((el) => {
     const out = [];
     const walk = (node, em) => {
@@ -79,6 +94,7 @@ const begin = () => {
     begun = true;
     body.classList.remove('is-loading');
     body.classList.add('is-ready');
+    setTimeout(() => body.classList.add('settled'), 2800);
     if (loader) {
         loader.classList.add('done');
         setTimeout(() => loader.remove(), 1500);
@@ -197,6 +213,140 @@ const layoutWork = () => {
 
 let scrollVelocity = 0;
 let lastY = scrollY;
+
+/* ── Projectiles ────────────────────────────────────── */
+/* Sparks launched on click and thrown by fast scrolling, falling on real arcs. */
+
+const COLORS = ['34, 230, 255', '99, 102, 255'];
+const sparks = [];
+let streak = () => {};
+{
+    const cv = $('#shots');
+    const ctx = cv?.getContext('2d');
+    if (ctx && !reduced) {
+        const dpr = Math.min(devicePixelRatio || 1, 2);
+        const size = () => { cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; };
+        size();
+        addEventListener('resize', size);
+        let running = false;
+        const launch = (x, y, n, power, angle, spread) => {
+            for (let i = 0; i < n; i++) {
+                const a = angle + (Math.random() - 0.5) * spread;
+                const v = power * (0.45 + Math.random() * 0.75);
+                sparks.push({ x, y, px: x, py: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, decay: 0.008 + Math.random() * 0.012, c: COLORS[i % 2], w: 1 + Math.random() * 2.2 });
+            }
+            if (sparks.length > 700) sparks.splice(0, sparks.length - 700);
+            if (!running) { running = true; requestAnimationFrame(step); }
+        };
+        const step = () => {
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            ctx.clearRect(0, 0, innerWidth, innerHeight);
+            ctx.globalCompositeOperation = 'lighter';
+            ctx.lineCap = 'round';
+            for (let i = sparks.length - 1; i >= 0; i--) {
+                const s = sparks[i];
+                s.px = s.x; s.py = s.y;
+                s.vy += 0.32;
+                s.vx *= 0.985; s.vy *= 0.985;
+                s.x += s.vx; s.y += s.vy;
+                s.life -= s.decay;
+                if (s.life <= 0 || s.y > innerHeight + 40) { sparks.splice(i, 1); continue; }
+                ctx.strokeStyle = `rgba(${s.c}, ${s.life})`;
+                ctx.lineWidth = s.w;
+                ctx.shadowBlur = 12;
+                ctx.shadowColor = `rgba(${s.c}, ${s.life})`;
+                ctx.beginPath();
+                ctx.moveTo(s.px - s.vx * 1.6, s.py - s.vy * 1.6);
+                ctx.lineTo(s.x, s.y);
+                ctx.stroke();
+            }
+            if (sparks.length) requestAnimationFrame(step);
+            else { running = false; ctx.clearRect(0, 0, innerWidth, innerHeight); }
+        };
+        addEventListener('pointerdown', (e) => {
+            if (e.target.closest('a, button, iframe, input')) return;
+            launch(e.clientX, e.clientY, 34, 13, -Math.PI / 2, Math.PI * 1.1);
+        }, { passive: true });
+        let lastStreak = 0;
+        streak = (dy) => {
+            const now = performance.now();
+            if (now - lastStreak < 70) return;
+            lastStreak = now;
+            const fromLeft = Math.random() < 0.5;
+            const x = fromLeft ? -10 : innerWidth + 10;
+            const y = innerHeight * (0.2 + Math.random() * 0.6);
+            const angle = (fromLeft ? 0 : Math.PI) + (dy > 0 ? -0.5 : 0.25);
+            launch(x, y, 6, 14 + Math.min(Math.abs(dy) * 0.08, 16), angle, 0.35);
+        };
+    }
+}
+
+/* ── Magnetic name ──────────────────────────────────── */
+
+if (fine && !reduced) {
+    const letters = $$('.title .c');
+    let raf = 0;
+    let mx = -1e4, my = -1e4;
+    const apply = () => {
+        raf = 0;
+        letters.forEach((c) => {
+            const r = c.getBoundingClientRect();
+            const dx = r.left + r.width / 2 - mx;
+            const dy = r.top + r.height / 2 - my;
+            const d = Math.hypot(dx, dy);
+            const f = Math.max(0, 1 - d / 260);
+            const push = f * f * 70;
+            c.style.translate = f ? `${(dx / (d || 1)) * push}px ${(dy / (d || 1)) * push - f * 10}px` : '';
+            c.style.rotate = f ? `${(dx > 0 ? 1 : -1) * f * 14}deg` : '';
+        });
+    };
+    addEventListener('pointermove', (e) => {
+        if (!body.classList.contains('settled') || scrollY > innerHeight) return;
+        mx = e.clientX; my = e.clientY;
+        if (!raf) raf = requestAnimationFrame(apply);
+    }, { passive: true });
+    document.addEventListener('pointerleave', () => { mx = my = -1e4; apply(); });
+}
+
+/* ── Uncertainty ────────────────────────────────────── */
+/* Heisenberg, loosely: the more momentum the visitor has, the less certain
+   every particle's position becomes, and the colour runs from indigo to cyan. */
+
+let energy = 0;
+{
+    const root = document.documentElement;
+    const hudE = $('#hudE');
+    const hudX = $('#hudX');
+    let travel = 0;
+    let py = scrollY;
+    let px = null;
+    let shown = -1;
+    let then = performance.now();
+    addEventListener('pointermove', (e) => {
+        if (px) travel += Math.hypot(e.clientX - px[0], e.clientY - px[1]) * 0.35;
+        px = [e.clientX, e.clientY];
+    }, { passive: true });
+    const tick = (now) => {
+        const dt = Math.max(8, now - then);
+        then = now;
+        const dy = scrollY - py;
+        travel += Math.abs(dy);
+        py = scrollY;
+        if (Math.abs(dy) > 1) root.style.setProperty('--dir', dy > 0 ? 1 : -1);
+        if (Math.abs(dy) > 40) streak(dy);
+        const target = clamp(travel / dt / 2.6, 0, 1);
+        travel = 0;
+        energy += (target - energy) * (target > energy ? 0.22 : 0.035);
+        if (Math.abs(energy - shown) > 0.006) {
+            shown = energy;
+            root.style.setProperty('--e', energy.toFixed(3));
+            if (hudE) hudE.textContent = energy.toFixed(2);
+            if (hudX) hudX.textContent = (0.5 / Math.max(energy, 0.05)).toFixed(2);
+        }
+        requestAnimationFrame(tick);
+    };
+    if (!reduced) requestAnimationFrame(tick);
+}
 
 const onScroll = () => {
     const y = scrollY;
@@ -374,33 +524,38 @@ function buildWorld(canvas) {
 
     const uniforms = {
         uTime: { value: 0 },
-        uSize: { value: small ? 2.6 : 2.5 },
+        uSize: { value: small ? 2.4 : 2.2 },
         uPixel: { value: dpr },
-        uA: { value: new THREE.Color('#e6d3a8') },
-        uB: { value: new THREE.Color('#8fa6ff') },
-        uC: { value: new THREE.Color('#ff7a45') },
-        uAlpha: { value: 0.9 }
+        uA: { value: new THREE.Color('#22e6ff') },
+        uB: { value: new THREE.Color('#6366ff') },
+        uC: { value: new THREE.Color('#6366ff') },
+        uAlpha: { value: small ? 0.6 : 0.75 },
+        uE: { value: 0 }
     };
 
     const mat = new THREE.ShaderMaterial({
         uniforms,
         transparent: true,
         depthWrite: false,
-        blending: THREE.NormalBlending,
+        blending: THREE.AdditiveBlending,
         vertexShader: /* glsl */`
             attribute float aSeed;
             uniform float uTime;
             uniform float uSize;
             uniform float uPixel;
+            uniform float uE;
             varying float vSeed;
             varying float vDepth;
             varying float vHue;
             void main() {
                 vHue = position.y * 0.18 + position.x * 0.08;
-                vec4 mv = modelViewMatrix * vec4(position, 1.0);
+                float r = aSeed * 91.7;
+                vec3 dx = vec3(sin(r + uTime * 7.3), cos(r * 1.3 + uTime * 6.1), sin(r * 0.7 + uTime * 8.9));
+                vec3 p = position + dx * uE * uE * (0.25 + aSeed * 0.9);
+                vec4 mv = modelViewMatrix * vec4(p, 1.0);
                 gl_Position = projectionMatrix * mv;
                 float twinkle = 0.7 + 0.3 * sin(uTime * 1.7 + aSeed * 60.0);
-                gl_PointSize = uSize * uPixel * (0.55 + aSeed * 1.1) * twinkle * (9.5 / -mv.z);
+                gl_PointSize = uSize * uPixel * (0.55 + aSeed * 1.1) * twinkle * (1.0 + uE * 1.4) * (9.5 / -mv.z);
                 vSeed = aSeed;
                 vDepth = -mv.z;
             }
@@ -411,17 +566,19 @@ function buildWorld(canvas) {
             uniform vec3 uC;
             uniform float uAlpha;
             uniform float uTime;
+            uniform float uE;
             varying float vSeed;
             varying float vDepth;
             varying float vHue;
             void main() {
                 float d = length(gl_PointCoord - 0.5);
-                float a = smoothstep(0.5, 0.22, d);
+                float a = smoothstep(0.5, mix(0.18, 0.0, uE), d);
                 float t = fract(vSeed * 0.6 + vHue + uTime * 0.04);
                 vec3 col = t < 0.5 ? mix(uA, uB, t * 2.0) : mix(uB, uC, t * 2.0 - 1.0);
-                col = mix(col, vec3(1.0), smoothstep(0.12, 0.0, d) * 0.35);
+                col = mix(col, vec3(0.13, 0.9, 1.0), uE * 0.6);
+                col = mix(col, vec3(0.75, 0.97, 1.0), smoothstep(0.1, 0.0, d) * 0.25);
                 float fog = clamp(1.35 - (vDepth - 6.0) / 9.0, 0.25, 1.0);
-                gl_FragColor = vec4(col, a * uAlpha * fog);
+                gl_FragColor = vec4(col, a * uAlpha * fog * (1.0 - uE * 0.35));
             }
         `
     });
@@ -598,15 +755,15 @@ function buildWorld(canvas) {
        it faces the camera (letters) or turns freely. */
     const wide = !small;
     const staging = {
-        monogram: { a: '#0e0e10', b: '#5a5d64', c: '#d5001c', x: wide ? 2.6 : 0, y: wide ? 0.9 : 1.6, face: true, spin: 0 },
-        sphere: { a: '#1c1d21', b: '#8a8d93', c: '#d5001c', x: wide ? 3.0 : 0, y: 0, spin: 0.12 },
-        wave: { a: '#2a2b30', b: '#9a9da3', c: '#2a2b30', x: 0, y: wide ? -1.6 : -2.2, face: true, spin: 0 },
-        tesseract: { a: '#0e0e10', b: '#6b6e75', c: '#d5001c', x: 0, y: 0.2, spin: 0.08 },
-        helix: { a: '#1c1d21', b: '#a4a7ad', c: '#d5001c', x: wide ? 3.8 : 1.6, y: 0, spin: 0.35 },
-        ring: { a: '#3d3f45', b: '#b0b3b9', c: '#7a5c2e', x: wide ? 2.6 : 0, y: 0.2, spin: 0.16, tilt: 0.42 },
-        galaxy: { a: '#0e0e10', b: '#7a7d84', c: '#d5001c', x: wide ? 3.4 : 0, y: -0.4, spin: 0.09, tilt: 0.55 },
-        knot: { a: '#1c1d21', b: '#d5001c', c: '#5a5d64', x: wide ? 3.2 : 0, y: 0, spin: 0.22 },
-        finale: { a: '#0e0e10', b: '#8a8d93', c: '#d5001c', x: 0, y: 0.3, spin: 0.14, tilt: 1.15, shape: 'ring' }
+        monogram: { a: '#22e6ff', b: '#6366ff', c: '#6366ff', x: wide ? 2.6 : 0, y: wide ? 0.9 : 1.6, face: true, spin: 0 },
+        sphere: { a: '#6366ff', b: '#22e6ff', c: '#6366ff', x: wide ? 3.0 : 0, y: 0, spin: 0.12 },
+        wave: { a: '#22e6ff', b: '#6366ff', c: '#6366ff', x: 0, y: wide ? -1.6 : -2.2, face: true, spin: 0 },
+        tesseract: { a: '#6366ff', b: '#6366ff', c: '#22e6ff', x: 0, y: 0.2, spin: 0.08 },
+        helix: { a: '#22e6ff', b: '#6366ff', c: '#22e6ff', x: wide ? 3.8 : 1.6, y: 0, spin: 0.35 },
+        ring: { a: '#6366ff', b: '#6366ff', c: '#22e6ff', x: wide ? 2.6 : 0, y: 0.2, spin: 0.16, tilt: 0.42 },
+        galaxy: { a: '#6366ff', b: '#22e6ff', c: '#6366ff', x: wide ? 3.4 : 0, y: -0.4, spin: 0.09, tilt: 0.55 },
+        knot: { a: '#22e6ff', b: '#6366ff', c: '#6366ff', x: wide ? 3.2 : 0, y: 0, spin: 0.22 },
+        finale: { a: '#22e6ff', b: '#6366ff', c: '#6366ff', x: 0, y: 0.3, spin: 0.14, tilt: 1.15, shape: 'ring' }
     };
 
     const target = new Float32Array(N * 3);
@@ -640,6 +797,7 @@ function buildWorld(canvas) {
         last = now;
         const time = now / 1000;
         uniforms.uTime.value = time;
+        uniforms.uE.value = energy;
 
         const stage = staging[current] || staging.sphere;
         const key = stage.shape || current;
